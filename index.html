@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PvP — Play menu study</title>
+<style>
+@font-face{font-family:m6x11;src:url(m6x11plus.ttf)}
+*{box-sizing:border-box}
+b,strong,h1,h2,h3{font-weight:normal}
+body{margin:0;background:#101618;color:#dfe6e6;font:14px system-ui}
+.chrome{max-width:1280px;margin:auto;padding:10px 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chrome .title{margin-right:auto;font:20px m6x11;letter-spacing:.03em}
+.chrome nav{display:flex;padding:3px;background:#1b2427;border-radius:8px}
+.chrome button,.chrome select{font:13px system-ui;color:#dfe6e6;border:none;border-radius:6px;padding:7px 12px;cursor:pointer;background:#25313a}
+.chrome nav button{background:none;color:#9fb0b4}
+.chrome nav [aria-pressed=true]{background:#3F4F54;color:#fff}
+.chrome button:focus-visible,.chrome select:focus-visible,.b:focus-visible{outline:3px solid #ffd25c;outline-offset:3px}
+#view{position:relative;max-width:min(1280px,calc((100vh - 130px)*1.6));margin:auto;aspect-ratio:16/10;overflow:hidden;background:#182326;border-radius:10px}
+#stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;font:20px/1.08 m6x11;color:#fff;text-shadow:0 2px 0 #0000004d;-webkit-font-smoothing:none;user-select:none}
+#bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;transition:filter .3s}
+#bg.dark{filter:grayscale(1) brightness(.32) contrast(1.2)}
+.demo{max-width:min(1280px,calc((100vh - 130px)*1.6));margin:8px auto 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px dashed #4c5d63;border-radius:8px;min-height:44px}
+.demo>span:first-child{font:11px system-ui;letter-spacing:.12em;color:#7f9297;margin-right:4px}
+.demo button{font:13px system-ui;color:#dfe6e6;background:#25313a;border:1px solid #4c5d63;border-radius:6px;padding:6px 10px;cursor:pointer}
+.demo #note{flex:1 1 320px;color:#aebdc6;font-size:13px;line-height:1.45}
+.demo #note strong{color:#fff;font-weight:600}
+footer{max-width:1280px;margin:auto;padding:8px 4px 18px;font-size:12px;color:#7f9297;line-height:1.5}
+.embedded .chrome>a,.embedded .chrome .title{display:none}
+.embedded .chrome{padding-inline:10px}
+.embedded .chrome nav{margin-right:auto}
+.embedded #view,.embedded .demo{max-width:none}
+.embedded footer{padding:4px 10px}
+
+/* game primitives */
+.b{--c:#545454;--l:color-mix(in srgb,var(--c),#000 34%);font:inherit;line-height:1;color:#fff;text-shadow:inherit;border:0;border-radius:10px;background:var(--c);box-shadow:0 5px 0 var(--l);padding:8px 12px;cursor:pointer;transition:transform .07s,filter .07s,box-shadow .07s}
+.b:hover:enabled{transform:translateY(-2px) rotate(-.6deg);filter:brightness(1.08)}
+.b:active:enabled{transform:translateY(4px);box-shadow:0 1px 0 var(--l)}
+.b:disabled{--c:#545454;color:#7b7b7b;text-shadow:none;cursor:default}
+.b small{display:block;font-size:15px;margin-top:6px;opacity:.9}
+.blue{--c:#4091F7}.teal{--c:#55B3AF}.orange{--c:#F19D38}.red{--c:#EC5A4B}.green{--c:#61BA8A}.purple{--c:#755798}.grey{--c:#545454}.gold{--c:#D9992E}.slate{--c:#5b6d72}
+.inset{background:#212B2D;border-radius:10px}
+.deep{background:#192325;border-radius:8px}
+.at{position:absolute;left:50%;translate:-50% 0}
+.chip{display:block;flex:none;width:var(--s);height:var(--s);margin:0 auto;background:url(game_mode_chips.png) 0 calc(var(--r)*var(--s)*-1)/calc(var(--s)*21) calc(var(--s)*11);image-rendering:pixelated}
+.alm{display:block;flex:none;width:var(--w,48px);aspect-ratio:71/95;background:url(almanac_back.png) center/contain;image-rendering:pixelated;rotate:6deg;margin:auto;filter:drop-shadow(0 4px 0 #0005)}
+.pill{background:var(--pg);border:3px solid var(--pb);border-radius:10px;min-height:60px;display:grid;place-items:center;text-align:center;font-size:21px;padding:4px 6px;box-shadow:0 4px 0 #0000002e}
+.g{color:#E2BC5A}.o{color:#F19D38}.r{color:#EC5A4B}.bl{color:#4fa6ff}.gr{color:#61BA8A}.mu{color:#9aa7aa}
+.ico{display:inline-block;vertical-align:-3px;image-rendering:pixelated}
+.enter{animation:pop .22s cubic-bezier(.3,1.5,.6,1)}
+@keyframes pop{from{transform:translateY(26px) scale(.97);opacity:0}}
+@media (prefers-reduced-motion:reduce){.enter{animation:none}.b{transition:none}}
+
+/* top-left widget, as in game; party panel is the After addition */
+.widget{position:absolute;left:58px;top:78px;width:148px;background:#B97385;border-radius:12px;padding:6px 8px 4px;box-shadow:0 5px 0 #7c4b58;text-align:center;display:grid;gap:7px;font-size:19px;z-index:3}
+.widget .name{background:#748285;border-radius:8px;padding:12px 4px;box-shadow:0 4px 0 #505b5e}
+.widget .b{font-size:20px;padding:7px}
+.widget small{font-size:14px;padding-bottom:2px}
+.partyp{position:absolute;right:58px;top:78px;background:#3F4F54;border-radius:12px;padding:8px;box-shadow:0 5px 0 #2b373a;display:flex;gap:8px;align-items:center;z-index:3}
+.partyp .lab{writing-mode:vertical-rl;rotate:180deg;font-size:14px;color:#c9d3d6}
+.mini{width:42px;height:56px;border-radius:6px;background:#f4f2ec;box-shadow:0 3px 0 #b9c0c0;color:#3a4446;text-shadow:none;display:grid;place-items:center;font-size:16px;line-height:1}
+.mini i{font-style:normal;font-size:22px}
+.mini.red i{color:#EC5A4B}
+.partyp .b{font-size:18px;height:56px}
+
+/* logo */
+.logo{position:absolute;left:50%;translate:-50% 0;image-rendering:pixelated;pointer-events:none}
+
+/* main menu bar */
+.bar{position:absolute;left:50%;translate:-50% 0;bottom:70px;display:flex;gap:10px;padding:10px;background:#3F4F54;border-radius:14px;box-shadow:0 6px 0 #2b373a;height:124px;align-items:stretch}
+.bar>.b{font-size:42px;min-width:200px}
+.bar>.b.mid{font-size:30px;min-width:150px}
+.bar>.b.hero{font-size:40px;min-width:300px}
+.cluster{display:flex;gap:8px;background:#212B2D;border-radius:10px;padding:6px 8px 10px 4px}
+.vl{writing-mode:vertical-rl;rotate:180deg;font-size:15px;align-self:center;letter-spacing:.03em}
+.col{display:grid;gap:10px;min-width:200px}
+.col .b{font-size:26px;padding:4px 8px}
+.bar .col{min-width:170px}.bar .col .b{font-size:28px}
+.news{position:absolute;left:50%;translate:-50% 0;bottom:220px;display:flex;gap:14px;align-items:center;background:#212B2De8;border:3px solid #e8a23a;border-radius:12px;padding:8px 12px 10px 16px;box-shadow:0 5px 0 #0005}
+.news .t{font-size:26px}.news .t small{display:block;font-size:16px;color:#c9d3d6;margin-top:4px}
+.news .b{font-size:20px}
+.sticker{display:inline-block;background:#EC5A4B;border-radius:6px;padding:3px 6px 2px;font-size:15px;rotate:-6deg;box-shadow:0 3px 0 #9c362b}
+
+/* tall mode cards (create / ranked / casual / practice) */
+.tabs{position:absolute;left:50%;translate:-50% 0;top:252px;display:flex;gap:18px}
+.tabs .b{width:200px;font-size:28px;padding:7px}
+.cards{position:absolute;left:50%;translate:-50% 0;top:320px;bottom:-26px;display:flex;gap:18px}
+.card{width:152px;height:100%;background:#303D40;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:8px;box-shadow:inset 0 0 0 3px #283336}
+.card>.b{font-size:22px;padding:6px}
+.card .alm{margin:4px auto}
+.desc{background:#212B2D;border-radius:10px;padding:8px 6px;min-height:72px;display:grid;place-items:center;text-align:center;font-size:19px}
+.stats{background:#212B2D;border-radius:10px;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stat{background:#192325;border-radius:8px;padding:5px 2px 3px;text-align:center;font-size:14px}
+.stat b{display:block;font-size:30px;color:#F19D38;margin-top:2px}
+
+/* horizontal format cards (After: Play Online) */
+.sect{position:absolute;left:90px;display:flex;gap:20px;align-items:center;font-size:17px;color:#d5dddf;letter-spacing:.06em}
+.sect span{background:#212B2Df0;border-radius:8px;padding:5px 14px 4px}
+.fmts{position:absolute;left:50%;translate:-50% 0;display:flex;gap:20px}
+.fmt{position:relative;width:540px;height:164px;display:grid;grid-template-columns:132px 1fr 140px;gap:10px;background:#303D40;border-radius:12px;padding:10px;box-shadow:inset 0 0 0 3px #283336,0 5px 0 #0004}
+.fmt .fl{display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+.fmt .pill{min-height:48px;font-size:22px}
+.fmt .fm{display:flex;flex-direction:column;gap:8px}
+.fmt .desc{min-height:0;flex:1;font-size:19px}
+.fmt .stats{grid-template-columns:repeat(3,1fr);padding:5px}
+.fmt .stat b{font-size:22px}
+.fmt .fr{display:flex;flex-direction:column;gap:10px;justify-content:center}
+.fmt .fr .b{font-size:24px;padding:10px 6px}
+.fmt .fr .b.sm{font-size:18px;padding:7px 6px}
+.fmt .sticker{position:absolute;top:-10px;right:-8px;font-size:17px}
+.fmt.world{box-shadow:inset 0 0 0 3px #4fa082,0 5px 0 #0004}
+.fmt.featured{box-shadow:inset 0 0 0 3px #e8a23a,0 5px 0 #0004;background:#3a3a2f}
+
+/* lobby */
+.plate{position:absolute;left:50%;translate:-50% 0;top:148px;background:#212B2De8;border-radius:12px;padding:8px 18px 7px;font-size:24px;display:flex;gap:14px;align-items:center;box-shadow:0 4px 0 #0004}
+.plate b{font-size:34px;letter-spacing:.12em}
+.seats{position:absolute;left:50%;translate:-50% 0;display:flex;gap:12px;padding:10px;background:#212B2Dd8;border-radius:12px}
+.pc{width:118px;height:158px;border-radius:9px;background:#f6f4ee;box-shadow:0 5px 0 #b3b9b8;color:#3a4446;text-shadow:none;display:grid;grid-template-rows:auto 1fr auto;padding:8px 4px 6px;text-align:center;font-size:20px}
+.pc i{font-style:normal;font-size:64px;line-height:1;align-self:center;font-family:Georgia,serif}
+.pc.red i{color:#EC5A4B}
+.pc small{font-size:14px;color:#7d8789}
+.cb{width:118px;height:158px;border-radius:9px;background:url(decks.png) -236.6px -158.3px/591.7px 316.7px;image-rendering:pixelated;box-shadow:0 5px 0 #0005}
+.lps{position:absolute;left:50%;translate:-50% 0;display:flex;gap:10px;align-items:center}
+.lp{white-space:nowrap;display:flex;align-items:center;gap:8px;background:var(--pg);border:3px solid var(--pb);border-radius:12px;padding:4px 16px 5px 6px;box-shadow:0 4px 0 #0004;font-size:30px;text-align:left;color:#fff}
+.lp small{display:block;font-size:15px;margin-bottom:2px}
+button.lp{font:inherit;font-size:30px;text-shadow:inherit;cursor:pointer}
+button.lp:hover{filter:brightness(1.12)}
+.seg{display:flex;gap:6px;background:#212B2D;border-radius:12px;padding:5px}
+.seg .b{font-size:22px;padding:10px 14px}
+.seg .b.off{--c:#3F4F54}
+.tagline{position:absolute;left:50%;translate:-50% 0;font-size:15px;color:#a5b1b4;border:2px solid #5b6a6e;border-radius:8px;padding:3px 8px 2px;background:#212B2Dc0;text-shadow:none}
+.subrow{position:absolute;left:50%;translate:-50% 0;display:flex;gap:10px}
+.subrow .b{font-size:20px;padding:8px 14px}
+
+/* modal */
+.under{position:absolute;inset:0}
+.dim{position:absolute;inset:0;background:#3a4a50;opacity:.62;mix-blend-mode:normal;backdrop-filter:grayscale(.75)}
+.modal{position:absolute;left:50%;top:50%;translate:-50% -50%;background:#3F4F54;border:4px solid #BDC4D3;border-radius:16px;padding:22px 22px 18px;box-shadow:0 8px 0 #1b2427aa;display:flex;flex-direction:column;gap:14px;z-index:4}
+.modal h1{margin:0;text-align:center;font-size:40px}
+.modal .lead{text-align:center;font-size:20px;color:#d7dfe1}
+.modal .back{width:100%;font-size:32px;padding:6px}
+.foot{text-align:center;font-size:15px;color:#7b878a;text-shadow:none}
+.row{display:flex;gap:12px;justify-content:center;align-items:stretch}
+
+/* lobby options */
+.oh{display:flex;align-items:center;gap:8px}
+.oh .sp{margin-left:auto}
+.arr{width:30px;height:62px;padding:0;font-size:26px}
+.oh .lp{font-size:24px;white-space:nowrap;padding-right:12px}.oh .lp .chip{--s:40px!important}
+.oh .b.big{font-size:22px;padding:12px 12px;white-space:nowrap}
+.ob{display:grid;grid-template-columns:200px 1fr 300px;gap:12px;min-height:372px}
+.otabs{display:flex;flex-direction:column;gap:8px}
+.otabs .b{font-size:26px;text-align:left;padding:7px 10px;--c:#212B2D;box-shadow:0 4px 0 #161d1f}
+.otabs .b.on{--c:#EC5A4B}
+.otabs hr{border:0;height:2px;background:#5b6a6e;margin:6px 2px;width:auto}
+.otabs .b.ft{font-size:22px;display:flex;align-items:center;gap:10px}.otabs .ft .alm,.otabs .ft .chip{margin:0;rotate:0deg}
+.olist{padding:8px;display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;font-size:27px}
+.opt:first-child{background:#3F4F54}
+.opt>span{margin-right:auto}
+.step{display:flex;gap:6px;align-items:center}
+.step .b{height:40px}
+.step .a{width:28px;padding:0;font-size:20px}
+.step .v{width:150px;font-size:23px}
+.lockb{width:44px;height:40px;padding:0;display:grid;place-items:center}
+.odesc{padding:14px;display:flex;flex-direction:column;gap:10px;font-size:20px}
+.odesc h3{margin:0;font-size:34px}
+.odesc p{margin:0;font-size:19px;line-height:1.2;color:#e8eeee}
+
+/* leaderboard */
+.ltabs{display:flex;gap:10px}
+.ltabs .b{flex:1;font-size:24px;padding:7px 6px;--c:#516266;box-shadow:0 4px 0 #34403f}
+.ltabs .b.on{--c:#EC5A4B}
+.ltabs .b small{font-size:13px;margin-top:3px}
+.lb{display:grid;gap:7px;justify-items:center}
+.lr{display:grid;grid-template-columns:46px 200px 66px 120px 36px 36px;gap:4px;align-items:center;background:#A5ACB8;border-radius:8px;padding:3px;font-size:20px;text-align:center}
+.lr.h{background:none;color:#7b878a;font-size:16px;text-shadow:none}
+.lr .p{border-radius:7px;padding:4px 2px 3px}
+.lr .c{border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-size:18px}
+
+/* lists */
+.list{display:grid;gap:8px}
+.li{display:grid;grid-template-columns:150px 200px 1fr 90px 150px;gap:12px;align-items:center;background:#212B2D;border-radius:10px;padding:8px 10px;font-size:22px}
+.li .pill{min-height:42px;font-size:19px}
+.li .b{font-size:20px;padding:9px}
+.li .n{color:#E2BC5A;font-size:26px;text-align:center}
+
+/* match found */
+.mf{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.mf h1{margin:0;font-size:92px;color:#E2BC5A;text-shadow:0 6px 0 #6b5422;letter-spacing:.02em}
+.vs{display:flex;align-items:center;gap:70px}
+.vs>b{font-size:76px;color:#EC5A4B;text-shadow:0 5px 0 #7b2b25}
+.pcard{width:190px;background:#fff;border-radius:10px;box-shadow:0 6px 0 #9aa3a3;color:#3a4446;text-shadow:none;padding:10px;text-align:center;font-size:26px;display:grid;gap:8px;justify-items:center}
+.pcard .pc{box-shadow:none;border:3px solid #e5e2da;width:96px;height:128px;font-size:16px}
+.pcard .pc i{font-size:48px}
+.pcard small{font-size:18px;color:#9aa3a3}
+.mf p{margin:0;font-size:26px}
+.pills{display:flex;gap:10px}
+.pills .pill{min-height:0;padding:6px 14px;font-size:22px}
+
+input.code{font:inherit;font-size:54px;letter-spacing:.3em;text-align:center;width:360px;background:#192325;color:#fff;border:3px solid #5b6a6e;border-radius:10px;padding:10px 0 6px 18px;text-transform:uppercase;text-shadow:inherit;caret-color:#F19D38;margin:auto}
+input.code:focus{outline:none;border-color:#F19D38}
+.toggle{width:190px;display:flex;flex-direction:column;gap:10px;background:#303D40;border-radius:12px;padding:10px;box-shadow:inset 0 0 0 3px #283336}
+.toggle.on{box-shadow:inset 0 0 0 3px #61BA8A}
+.toggle .desc{min-height:64px;font-size:17px}
+.toggle .b{font-size:20px;padding:9px 6px}
+.how{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center}
+.how .inset{padding:14px 16px;display:grid;gap:12px}
+.how h3{margin:0;font-size:24px;color:#F19D38}
+.how p{margin:2px 0 0;font-size:19px;line-height:1.2}
+.spin{display:flex;gap:10px;justify-content:center;height:110px;align-items:center}
+.spin .cb{width:71px;height:95px;background-size:355px 190px;background-position:-142px -95px;animation:flip 1.1s infinite ease-in-out}
+.spin .cb:nth-child(2){animation-delay:.18s}.spin .cb:nth-child(3){animation-delay:.36s}
+@keyframes flip{50%{transform:translateY(-14px) rotate(-5deg)}}
+
+/* qcom proposal: 18px text floor, notes at readable contrast */
+.qcom .stat,.qcom .lp small,.qcom .vl,.qcom .tagline,.qcom .pc small,.qcom .partyp .lab,.qcom .sticker,.qcom .news .t small,.qcom .ltabs .b small,.qcom .toggle .desc,.qcom .foot,.qcom .lr.h,.qcom .mini,.qcom .sect{font-size:18px}
+.qcom .foot,.qcom .lr.h,.qcom .tagline{color:#dfe6e6}
+.invseat{--c:#3F4F54;width:118px;height:158px;border:3px dashed #BDC4D3;border-radius:9px;padding:4px;font-size:22px}
+.invseat i{display:block;font-style:normal;font-size:56px;margin-bottom:8px}
+.invseat small{font-size:18px;margin-top:10px}
+.inuse{font-size:15px;float:right;margin-top:6px}
+.crow{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:baseline;padding:4px 10px;border-radius:8px;font-size:19px;line-height:1.15}
+.crow:nth-child(even){background:#2b373a}.crow b{font-weight:400;font-size:22px;color:#E2BC5A}.crow.none{display:block;color:#9aa7aa;text-align:center;padding:18px}
+.ordbox{margin-top:auto;display:flex;flex-direction:column;gap:8px;font-size:24px}.ordbox .b{font-size:20px;padding:8px}
+.pu{color:#b48bd6}.pgn{font-size:18px;opacity:.75;margin-left:8px}
+.qcom .seats .pc,.qcom .seats .cb,.qcom .seats .invseat{width:150px;height:200px}
+.qcom .seats .cb{background-position:-300.8px -201.2px;background-size:752.2px 402.6px}
+.qcom .seats .pc{font-size:24px;padding:10px 4px 8px}.qcom .seats .pc i{font-size:82px}
+.qcom .seats .invseat{font-size:26px}.qcom .seats .invseat i{font-size:68px}
+.lp.plain{padding:4px 16px 5px;min-height:63px}
+.stat b.gr{color:#61BA8A}.stat b.mu{color:#9aa7aa}.stat b.g{color:#E2BC5A}
+.qcom .fmt .stats{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.conn{position:absolute;left:24px;top:20px;display:flex;gap:8px;align-items:center;font-size:18px;background:#212B2Dd8;border-radius:8px;padding:5px 10px 4px;z-index:3}
+.conn i{width:10px;height:10px;border-radius:50%;background:#61BA8A}
+.rc{font-size:20px;display:flex;gap:8px;align-items:center;padding:8px 12px 7px;box-shadow:0 4px 0 var(--l)}
+.qcom button.lp{background:var(--pb);box-shadow:0 5px 0 color-mix(in srgb,var(--pb),#000 34%);transition:transform .07s,filter .07s,box-shadow .07s}
+.qcom button.lp:hover{transform:translateY(-2px) rotate(-.6deg)}
+.qcom button.lp:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--pb),#000 34%)}
+.lobby{position:absolute;left:50%;top:303px;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:14px;background:#212B2Dd8;border-radius:14px;padding:14px 16px 16px;box-shadow:0 5px 0 #0004}
+.lobby .seats,.lobby .lps,.lobby .tagline{position:static;translate:none}
+.lobby .seats{background:none;padding:0}
+button.lp:focus-visible{outline:3px solid #ffd25c;outline-offset:3px}
+.dk{flex:none;border-radius:9px;image-rendering:pixelated;box-shadow:0 5px 0 #0005}
+.sk{display:block;flex:none;border-radius:50%;background:var(--k);border:3px dashed #fff9;box-shadow:0 3px 0 #0006;opacity:.45}
+.sk.on{opacity:1;outline:3px solid #fff;outline-offset:2px}
+.stack .dk{box-shadow:0 3px 0 #d9d6ce,0 6px 0 #b9b6ae,0 9px 0 #8f8c85,0 12px 0 #0005}
+.lcol{flex:1;display:flex;flex-direction:column;gap:8px;background:#4f6367;border-radius:10px;padding:8px}
+.wbox{background:#fff;color:#4f6367;text-shadow:none;border-radius:8px;min-height:76px;display:grid;place-items:center;text-align:center;font-size:20px;line-height:1.15;padding:8px 12px}
+.wins{display:grid;gap:4px}.wins i{width:12px;height:12px;border-radius:3px}
+.dots{display:flex;gap:7px;justify-content:center;margin-top:-4px}.dots i{width:9px;height:9px;border-radius:50%;background:#0006}.dots i.on{background:#fff}
+.vbadge{background:#2fa37a;border-radius:8px;padding:4px 10px 3px;font-size:18px;box-shadow:0 3px 0 #0004}
+.tri{position:absolute;left:50%;top:-14px;translate:-50% 0;border:7px solid transparent;border-top-color:#EC5A4B}
+.big{text-align:center;font-size:76px;line-height:1}
+.big small{display:block;font-size:22px;color:#c9d3d6;margin-top:8px}
+.ltabs.sm .b{font-size:20px}
+.ol{display:grid;grid-template-columns:240px 1fr;gap:14px;align-items:center;background:#212B2D;border-radius:10px;padding:8px 14px;font-size:19px;line-height:1.2}
+.ol>:first-child{font-size:22px}
+.qcom .joinrow .b{flex:1}
+.pageback{position:absolute;left:50%;translate:-50% 0;bottom:16px;width:420px;font-size:32px;padding:6px}
+</style>
+
+<div class="chrome">
+ <span class="title">PvP · Play menu study</span>
+ <nav aria-label="Compare designs"><button id="before">Before</button><button id="steph">Steph proposal</button><button id="qcom">qcom proposal</button></nav>
+ <select aria-label="Compare a journey" id="journey">
+  <option>Home</option><option>Host a 1v1</option><option>Join by code</option><option>Find an opponent</option>
+  <option>Choose unranked rules</option><option>Four friends</option><option>Find two more</option>
+  <option>Play Almanac</option><option>Smallworld Ranked</option><option>Tournament practice</option>
+  <option>Random game & locks</option><option>Weekly recipe</option>
+  <optgroup label="Screens"><option>Main menu</option><option>Play with Friends</option><option>Lobby, alone</option><option>Lobby, invite pressed (qcom)</option><option>Lobby with Dave</option><option>Lobby, 3 players</option><option>Guest lobby</option><option>Game Mode info (qcom)</option><option>Ruleset info (qcom)</option><option>Ruleset: every game (qcom)</option><option>The Order guide (qcom)</option><option>Lobby Options</option><option>Guest Lobby Options</option><option>Deck and stake (qcom)</option><option>Play Online</option><option>Unranked rulesets</option><option>Practice</option></optgroup>
+ </select>
+ <button id="reset">Reset</button>
+</div>
+<div id="view"><div id="stage"><canvas id="bg" aria-hidden="true"></canvas><div id="screen"></div></div></div>
+<div class="demo"><span>DEMO</span><span id="sim"></span><span id="note"></span></div>
+<footer>Font: m6x11plus by Daniel Linssen.</footer>
+
+<script>
+const $=id=>document.getElementById(id)
+if(window.frameElement){
+ document.body.classList.add('embedded')
+ new ResizeObserver(()=>window.frameElement.style.height=document.body.offsetHeight+'px').observe(document.body)
+}
+
+/* ---------- swirl background (the game's red/blue menu shader, approximated) ---------- */
+const cv=$('bg'),cx=cv.getContext('2d'),W=320,H=200
+cv.width=W;cv.height=H
+const im=cx.createImageData(W,H),px=im.data
+const RED=[[30,30,34],[112,40,38],[196,70,60],[228,98,84],[246,168,150],[255,228,220]]
+const BLU=[[18,30,52],[28,74,150],[44,116,210],[74,150,238],[150,206,255],[230,246,255]]
+const ramp=(p,t)=>{t=Math.max(0,Math.min(.9999,t))*(p.length-1);const i=t|0,f=t-i,a=p[i],b=p[i+1];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
+function paint(t){
+ let k=0
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const nx=(x-W*.5)/H*2.2,ny=(y-H*.5)/H*2.2,r=Math.hypot(nx,ny)
+  const a=Math.atan2(ny,nx)+2.4/(r+.45)+t*.05
+  const u=r*Math.cos(a)*2.6,v=r*Math.sin(a)*2.6
+  const w=Math.sin(u*1.4+Math.sin(v*2.2+t*.21)*1.3)+Math.sin(v*1.2+Math.cos(u*1.6-t*.17)*1.5)
+  const band=.5+.5*Math.sin(w*2.3)
+  const hi=Math.pow(Math.max(0,Math.sin(w*6.2+1)),22)
+  const tone=.12+band*.68+hi*.2
+  const blue=Math.min(1,Math.max(0,(.9-r+.3*Math.sin(w*1.3+.6))*2.4))
+  const R=ramp(RED,tone),Bc=ramp(BLU,tone)
+  px[k++]=R[0]+(Bc[0]-R[0])*blue;px[k++]=R[1]+(Bc[1]-R[1])*blue;px[k++]=R[2]+(Bc[2]-R[2])*blue;px[k++]=255
+ }
+ cx.putImageData(im,0,0)
+}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+let t0=performance.now(),lastPaint=0,animation
+function tick(now){
+ if(now-lastPaint>70){paint((now-t0)/1000);lastPaint=now}
+ animation=requestAnimationFrame(tick)
+}
+paint(0)
+if(!still){
+ new IntersectionObserver(([entry])=>{
+  if(entry.isIntersecting)animation=requestAnimationFrame(tick)
+  else cancelAnimationFrame(animation)
+ }).observe(cv)
+}
+
+/* ---------- scale the 1280×800 stage ---------- */
+const view=$('view'),stage=$('stage')
+new ResizeObserver(()=>stage.style.scale=view.clientWidth/1280).observe(view)
+
+/* ---------- data ---------- */
+const A='./'
+const modes=['Head-to-Head','Battle Royale','Teams','Manhunt']
+const rules=['Expanded','Vanilla','Balanced','Smallworld','Major League','Almanac']
+const stakes=['White','Red','Green','Black','Blue','Purple','Orange','Gold']
+const chips={'Head-to-Head':0,Nemesis:0,'Battle Royale':1,Teams:2,Smallworld:3,Vanilla:4,Balanced:5,Expanded:6,'Major League':7,'Smallworld Ranked':8,Manhunt:9,Party:10,Unranked:0,Weekly:10}
+const pal={Nemesis:['#372323','#7e2c2a'],'Head-to-Head':['#3a2222','#a3352f'],Unranked:['#3a2222','#a3352f'],'Battle Royale':['#21213C','#3b3b86'],Manhunt:['#371f1f','#8e2b26'],
+ Teams:['#5A442E','#f0913a'],Party:['#4d4620','#e6c13c'],Vanilla:['#2B4733','#4fa858'],Balanced:['#47341D','#c4682a'],Expanded:['#473447','#a45ea6'],
+ 'Major League':['#2A3A61','#3f6be0'],Smallworld:['#1F2B35','#2a3d5e'],'Smallworld Ranked':['#2C4641','#4fa082'],Almanac:['#5E4C1F','#e8a23a'],Weekly:['#3b2d52','#8f6ad0'],Ranked:['#473447','#a45ea6']}
+const descriptions={
+ 'Head-to-Head':'1v1 with a friend. At 3+, opponents rotate each ante.',
+ Nemesis:'Face a different Nemesis every ante','Battle Royale':'Free for all; bottom half lose',
+ Teams:'Team vs team; best score wins',Manhunt:'Hunters team up to stop a Runner',Party:'Queue Casual together',
+ Expanded:'Multiplayer Jokers, decks and reworks',Vanilla:'Original Balatro cards with PvP blinds',
+ Balanced:'Near-vanilla with a few reworks',Smallworld:'75% of cards are banned at random',
+ 'Major League':'Tournament rules · locked clock settings',Almanac:'Your deck grows. The rules get worse.',
+ Weekly:'By Acher0s · Start with Magic Trick. Shop and Standard Pack playing cards come in pairs.'
+}
+const short={'Major League':'MLBa',Smallworld:'Smallworld',Weekly:'Bing Bong'}
+const names=['You','Dave','Bims','Ari']
+const suits=['♠','♥','♣','♦']
+const handles=['ante_up','foilhound','plasma_pete','wee_joker','cavendish','mr_bones','blue_seal','hexed_hand','stuntman','glass_act']
+
+/* ---------- state ---------- */
+// qcom shares Steph's state and pages, so switching between the two keeps your place: branch on Q() where it differs.
+let variant='before',after=false,page,historyStack,people,mode,rule,open,weekly,accepted,queue,game,backTo,actions
+let lives,stake,locks,order,deck,seedMode,deckMode,timerOn,baseTime,timeInc,countdown,pvpAnte,flags,orderTab,practiceRule,shared=false,codeShown=false,copied=false,optTab='Match',board,searchStart,lastPage
+const Q=()=>variant==='qcom'
+const T=(steph,qcom)=>Q()?qcom:steph
+const go=next=>{historyStack.push(page);page=next;if(next!=='order'){infoSel=null;infoTab=0}orderPage=0;orderTab=0}
+const back=()=>{page=historyStack.pop()||'home'}
+const home=()=>{page='home';historyStack=[];if(Q())people=1}
+function defaults(){lives=4;pvpAnte=2;timerOn=true;baseTime=150;timeInc=60;countdown=3;flags={boss:false,preview:true,pockets:false,trap:false,comeback:true,lossReward:false,lifeLoss:true}}
+function host(){
+ shared=false;codeShown=false;copied=false;optTab='Match'
+ lives=4;stake='White';locks=new Set();order=true;deck=0;seedMode='Random';deckMode='Select'
+ defaults();orderTab='Shop'
+ mode=after?'Head-to-Head':'Nemesis';rule='Expanded';open=weekly=false
+}
+const qOnly=i=>[15,19,20,21,22,25].includes(i)
+function start(){
+ home();host();people=1;accepted=new Set(['Expanded','Vanilla','Balanced'])
+ const caseId=$('journey').selectedIndex
+ if(caseId>=12){
+  if(variant==='before'||qOnly(caseId))variant='qcom'
+  after=true;home();host();people=1
+  const lobby=n=>{go('room');people=n},steps=[()=>0,()=>go('friends'),()=>lobby(1),()=>{lobby(1);copied=1},()=>lobby(2),()=>lobby(3),()=>go('guest'),()=>{lobby(2);go('modeinfo')},()=>{lobby(2);go('ruleinfo')},()=>{lobby(2);go('ruleinfo');infoSel='Every game'},()=>{lobby(2);go('ruleinfo');go('order')},()=>{lobby(2);go('options')},()=>{go('guest');go('guestopts')},()=>{lobby(2);go('deck')},()=>go('online'),()=>{go('online');go('accept')},()=>go('practice')]
+  steps[caseId-12]();lastPage=null;return render()
+ }
+ if([5,6].includes(caseId))people=caseId===5?4:2
+ if(caseId===6&&!after)go('party')
+ else if(caseId===6&&Q())go('room')
+ else if(caseId===9||caseId===5)go('room')
+ else if(caseId===1)go(after?'room':'create')
+ else if(caseId===2)go(Q()?'friends':'join')
+ else if(caseId===3||caseId===8)go(after?'online':'ranked')
+ else if(caseId===4)go(after?'accept':'casual')
+ else if(caseId===7)go(after?'online':'ranked')
+ else if(caseId>=10){go('room');go('options');if(caseId===11&&after){selectRule('Expanded');weekly=true}}
+ lastPage=null;render()
+}
+const orderLocked=k=>['Vanilla','Major League'].includes(k)
+const orderOf=(k,on=!orderLocked(k))=>k==='Major League'?'Partial':on?'On':'Off'
+const orderCls=v=>v==='On'?'gr':v==='Off'?'mu':'g'
+function selectRule(k){
+ rule=k;weekly=false;order=!orderLocked(k)
+ if(k==='Almanac'){mode='Head-to-Head';locks.delete('Stake')}
+}
+const pick=list=>list[Math.floor(Math.random()*list.length)]
+function roll(){
+ if(!locks.has('Ruleset'))selectRule(pick(rules.slice(0,4).filter(r=>r!==rule)))
+ if(!locks.has('Lives'))lives=pick([2,3,4,5,6].filter(n=>n!==lives))
+ if(!locks.has('Stake')&&rule!=='Almanac')stake=pick(stakes.filter(s=>s!==stake))
+}
+const create=()=>{host();go('room')}
+function search(label){queue=label;searchStart=Date.now();go('search')}
+function launch(label){game=label;backTo=page;go('result')}
+
+/* ---------- primitives ---------- */
+const act=f=>actions.push(f)-1
+const B=(text,f,cls='',dis=false)=>`<button class="b ${cls}" data-a="${act(f)}" ${dis?'disabled':''}>${text}</button>`
+const to=next=>()=>go(next)
+const chip=(k,s=68)=>`<i class="chip" style="--r:${chips[k]??6};--s:${s}px" aria-hidden="true"></i>`
+const alm=(w=48)=>`<i class="alm" style="--w:${w}px" aria-hidden="true"></i>`
+const pv=k=>{const [g,b]=pal[k]||pal.Expanded;return `--pg:${g};--pb:${b}`}
+const pill=(k,label=k,extra='')=>`<div class="pill" style="${pv(k)}" ${extra}>${label}</div>`
+const label=k=>short[k]||k
+const ICON={
+ lock:'<path d="M2 0h5v1h1v3h-2v-2h-3v2h-2v-3h1z"/><path d="M0 4h9v6h-9z"/><path fill="#0006" d="M4 6h1v2h-1z"/>',
+ open:'<path d="M2 0h5v1h1v1h-2v-1h-3v3h-2v-3h1z" transform="translate(0 -1)"/><path d="M0 4h9v6h-9z"/><path fill="#0006" d="M4 6h1v2h-1z"/>',
+ check:'<path d="M7 1h2v2h-1v1h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-2h2v1h1v-1h1v-1h1v-1h1z"/>',
+ pin:'<path d="M2 0h5v1h-1v3h2v2h-7v-2h2v-3h-1z"/><path d="M4 6h1v4h-1z"/>',
+ heart:'<path d="M1 1h3v1h1v-1h3v1h1v3h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-3h1z"/>',
+ clock:'<path d="M2 0h5v1h1v1h1v5h-1v1h-1v1h-5v-1h-1v-1h-1v-5h1v-1h1z"/><path fill="#212B2D" d="M2 2h5v5h-5z"/><path d="M4 2h1v2h2v1h-3z"/>',
+ die:'<path d="M1 0h7v1h1v7h-1v1h-7v-1h-1v-7h1z"/><path fill="#755798" d="M2 2h1v1h-1zM6 2h1v1h-1zM4 4h1v1h-1zM2 6h1v1h-1zM6 6h1v1h-1z"/>'}
+const ico=(n,s=22,c='currentColor')=>`<svg class="ico" viewBox="0 -1 9 11" width="${s}" height="${s*11/9}" fill="${c}" shape-rendering="crispEdges" aria-hidden="true">${ICON[n]}</svg>`
+const stat=(l,v,c='')=>`<div class="stat">${l}<b class="${c}">${v}</b></div>`
+const isModal=p=>['options','boards','join','accept','browse','almanac','friends','search','guestopts','deck','modeinfo','ruleinfo','order'].includes(p)||(p==='party'&&after)
+const logo=(top,w)=>`<img class="logo" src="${A}pvp_title.png" alt="Player vs Player" style="top:${top}px;width:${w}px">`
+const pcard=(i,hostIdx=0,who=names[i])=>`<div class="pc ${i%2?'red':''}"><span>${who}</span><i>${suits[i%4]}</i><small>${i===hostIdx?'Host':'Ready'}</small></div>`
+const seats=(n,top,list=names.slice(0,people),invite='')=>`<div class="seats" style="top:${top}px">${Array.from({length:n},(_,i)=>i<list.length?pcard(i,0,list[i]):i===list.length&&invite?invite:'<div class="cb"></div>').join('')}</div>`
+const lp=(kind,k,text=k==='Weekly'?'Bing Bong':label(k),click)=>{const inner=`${k==='Almanac'?alm(34):chip(k,48)}<span><small>${kind}</small>${text}</span>`
+ return click?`<button class="lp" style="${pv(k)}" data-a="${act(click)}">${inner}</button>`:`<div class="lp" style="${pv(k)}">${inner}</div>`}
+
+const pageBack=()=>Q()?B('Back',back,'orange pageback'):''
+
+const decks=[['Red Deck','#e0524a',[2,1],'<span class="r">+1</span> discard<br>every round'],['Blue Deck','#4a8fe0',[2,1],'<span class="bl">+1</span> hand<br>every round'],['Yellow Deck','#e6c13c',[2,1],'Start with an extra $10'],
+ ['Green Deck','#55b06a',[2,1],'$2 per remaining Hand and $1 per remaining Discard at end of round. Earn no Interest'],['Black Deck','',[3,1],'+1 Joker slot. -1 hand every round'],
+ ['Orange Deck','',[2,0],'Multiplayer only. Start with a Giga Standard Pack and 2 copies of The Hanged Man'],['Violet Deck','',[0,0],'Multiplayer only. +1 Voucher slot. Vouchers are 50% off in Ante 1 and 30% off in Ante 2']]
+const stakeInfo={White:['#e8e8e8','Base difficulty'],Red:['#EC5A4B','Small Blind gives no reward money'],Green:['#61BA8A','Required score scales faster each Ante'],Black:['#3a3f45','Shop can have Eternal Jokers'],
+ Blue:['#4091F7','-1 Discard'],Purple:['#8a6fc0','Required score scales faster each Ante'],Orange:['#F19D38','Shop can have Perishable Jokers'],Gold:['#E2BC5A','Shop can have Rental Jokers']}
+const deckArt=(i,w=118)=>{const [,tint,[c,r]]=decks[i],h=w*95/71;return `<div class="dk" style="width:${w}px;height:${h}px;background:url(decks.png) ${-c*w}px ${-r*h}px/${5*w}px ${2*h}px${tint?`,linear-gradient(${tint},${tint});background-blend-mode:multiply`:''}"></div>`}
+const stakeChip=(k,s,on=true)=>`<i class="sk ${on?'on':''}" style="--k:${stakeInfo[k][0]};width:${s}px;height:${s}px"></i>`
+const stepper=(val,dec,inc,c='red',dis=false)=>`<div class="step">${B('‹',dec,c+' a',dis)}${B(val,()=>{},c+' v',dis)}${B('›',inc,c+' a',dis)}</div>`
+const cycle=(arr,v,d)=>arr[(arr.indexOf(v)+d+arr.length)%arr.length]
+const optRow=(l,c)=>`<div class="opt"><span>${l}</span>${c}</div>`
+let infoSel
+const gameText={
+ 'Head-to-Head':'2 players: 1v1 all game.\n3+ players: opponents rotate each ante.',
+ 'Battle Royale':'Free for all; the bottom half lose.',
+ Manhunt:'Hunters team up to stop a Runner.',
+ Teams:'Team vs team; best score wins.',
+ Expanded:'Balanced plus more reworks and Multiplayer cards.\n\nReworks Ticket, Seltzer, Turtle Bean and Ouija.\nAdds the Multiplayer jokers and decks.\nBans Speedrun, Conjoined and Defensive Joker.',
+ Vanilla:'The original Balatro experience.\n\nNo Multiplayer jokers, no balance changes.\nJust the base game as it was designed.\n\nMultiplayer features like the timer are still available\nbut can be disabled in Lobby Options.',
+ Balanced:'Near-vanilla Balatro with a few balance changes.\n\nReworks Hanging Chad, Bloodstone and Glass.\nJustice is banned.\nNo Multiplayer-original cards.',
+ Smallworld:'It\'s a small world after all.\n\n75% of jokers, consumables, vouchers, and tags\nare randomly banned each game.\n\nBanned items get replaced with what\'s available.\nDuplicates allowed.',
+ 'Major League':'Official Major League Balatro ruleset.\n\nVanilla cards with competitive settings:\n- 180+60 second timer, but it is hidden above 180\n- No Enemy Locations\n- The Order disabled except for Vouchers, Bloodstone, and The Idol\n- Attrition gamemode',
+ Almanac:'Expanded, but your deck keeps growing\nand the rules keep getting worse.\n\nDraft the Stake before the run.\nAdd a Deck\'s effects to yours\nat Antes 2, 3, 5 and 7.\n\nFrom Ante 3, you each choose a\nBoss Blind effect before every PvP Blind.\nBoth apply to both players.',
+ Weekly:'A special ruleset that changes weekly or bi-weekly.\nCurrently: Bing Bong.'
+}
+const orderGuide=[["The idea", [["One queue per game", "Vanilla rerolls its random lists every ante. With The Order, each list is <span class=\"bl\">one queue for the whole game</span>, and both players on the same seed read the same queues. What you see depends on how far down each queue you are, not on which ante you are in."], ["Different seed", "The seed is changed internally, so an Order game on seed X is not the vanilla run of seed X."], ["Per ruleset", "<span class=\"gr\">On</span> by default in Expanded, Balanced, Smallworld and Almanac, and the host can turn it off. Ranked and Ranked legal lobbies need it on.<br><span class=\"mu\">Locked off</span> in Vanilla.<br><span class=\"g\">Partial</span> in Major League: off, except the Voucher queue and The Idol."]]], ["Shop", [["Slot type", "Whether a slot is a Joker, Tarot, Planet or playing card comes from one <span class=\"bl\">game-long queue</span>. The Nth shop slot of the game is the same type for both players."], ["Jokers", "One queue each for <span class=\"bl\">Common</span>, <span class=\"bl\">Uncommon</span> and <span class=\"bl\">Rare</span>, shared by the shop, Buffoon Packs, tags and every card that creates a Joker. If you already own the next Joker, that slot is skipped; nothing is rerolled on the side."], ["Editions, stickers", "The Nth Joker of a rarity has the same edition for both players. On higher stakes, stickered Jokers come from their own queue, so a sticker roll does not use up the next clean Joker."], ["Tarots, Planets", "Shop Tarots, Planets and Spectrals each have one queue, shared with every card that creates one <span class=\"bl\">outside a pack</span>."], ["Booster Packs", "Which packs are offered is one game-long list. Skipping a shop moves you one step later in it; nothing is lost."], ["Rerolls", "No special rule. A reroll simply takes the next entries of the same queues, for you only."]]], ["Vouchers", [["Voucher queue", "One <span class=\"bl\">game-long Voucher queue</span>. Each voucher and its upgrade count as one entry, so the queue keeps its shape as you buy."], ["Voucher Tag", "Takes the next Voucher from the same queue, exactly as seeing another ante would."], ["Major League", "This part stays on in Major League even though The Order is off there."]]], ["Skip Tags", [["Tags offered", "<span class=\"o\">Not changed.</span> Which tags you are offered is still rolled per ante, as in vanilla."], ["Uncommon, Rare Tag", "Take the next Joker from the <span class=\"bl\">Uncommon</span> / <span class=\"bl\">Rare</span> queue the shop uses, so your later shops stop lining up with your nemesis's."], ["Top-up Tag", "Takes the next Jokers from the <span class=\"bl\">Common</span> queue."]]], ["Packs", [["Arcana, Celestial, Spectral", "Each has its own game-long <span class=\"bl\">pack queue</span>, separate from the shop's. Opening a pack does not move the shop."], ["Buffoon Pack", "Uses the same rarity roll and the same Joker queues as the shop."], ["Standard Pack", "Cards, enhancements, editions and seals each come from a game-long queue, separate from shop playing cards (Magic Trick)."]]], ["Card creators", [["Tarot makers", "Purple Seal, 8 Ball's Tarot, Hallucination, Superposition, Vagabond, Cartomancer and Emperor all take from the <span class=\"bl\">shop Tarot queue</span>."], ["Planet, Spectral makers", "Blue Seal and High Priestess take from the shop Planet queue. Seance and Sixth Sense take from the shop Spectral queue."], ["Riff-Raff, Wraith, Soul", "Riff-Raff takes from the <span class=\"bl\">Common</span> queue, Wraith from the <span class=\"bl\">Rare</span> queue, The Soul from a Legendary queue."], ["Judgement", "Rolls its rarity on the shop's rarity queue and takes from the Joker queues. Its Joker never has a sticker. From Black Stake it uses its own rarity queue."], ["Hallucination", "Its trigger chance is one game-long queue. Other chance Jokers (8 Ball, Business Card, Gros Michel, Space Joker, Cavendish) are plain vanilla."]]], ["Picks and draws", [["Pick one of yours", "When an effect picks one of your Jokers or cards, the pick follows <span class=\"bl\">what the card is</span>, not where it sits. Same Jokers or cards, same target. Covers Invisible Joker, Madness, Ankh, Crimson Heart, Cerulean Bell and Castle."], ["The Idol", "Still weighted by how many copies you hold, but the same deck gives both players the same card. Also on in Major League."], ["Mail-In Rebate", "Rank is weighted by how many you hold; the same deck gives the same rank."], ["Deck draws", "The shuffle is set per blind and follows each card's suit and rank, not its position. Identical decks draw identically, and one different card only moves that card."], ["Boss Blinds", "The boss depends on the ante only, not on which bosses you have already seen."], ["Seals", "Seal rolls are game-long queues. A guaranteed seal (Certificate) no longer uses up a roll."]]], ["Not The Order", [["Golden Ticket", "Its change (Uncommon, $6, no Gold card needed) is the <span class=\"o\">Expanded</span> ruleset's, with or without The Order."], ["Glass, Hanging Chad", "X1.5 Glass and the Hanging Chad change belong to the <span class=\"o\">Balanced</span> card set. So does the Justice ban."], ["Bloodstone", "Its fixed PvP Blind pattern is a ruleset change and works with The Order off."], ["To Do List, Orbital", "Their same-hand fix applies in <span class=\"o\">any lobby</span>."], ["Orange, Violet Deck", "Multiplayer decks allowed by Expanded. No deck is changed by The Order."]]]]
+const cardLists={"Expanded": [[["Pizza", "At the end of the next <span class=\"o\">PvP Blind</span>, consume this Joker and grant <span class=\"r\">+2</span> discards to you and <span class=\"r\">+1</span> discards to your <span class=\"pu\">Nemesis</span> for the ante"], ["Penny Pincher", "At end of round, earn <span class=\"g\">$1</span> for every <span class=\"g\">$3</span> your <span class=\"pu\">Nemesis</span> spent in corresponding shop <span class=\"o\">last ante</span> <span class=\"mu\">Only appears after your first PvP Blind.</span>"], ["Pacifist", "<span class=\"r\">X10</span> Mult while not in a <span class=\"o\">PvP Blind</span>"], ["Let's Go Gambling", "<span class=\"gr\">1 in 4</span> chance for <span class=\"r\">X4</span> Mult and <span class=\"g\">$10</span>, rolled separately in <span class=\"o\">PvP Blind </span><span class=\"gr\">1 in 4</span> chance to give your <span class=\"pu\">Nemesis</span> <span class=\"g\">$10</span> in <span class=\"o\">PvP Blind</span>"], ["Taxes", "Gains <span class=\"r\">+4</span> Mult for every card your <span class=\"pu\">Nemesis</span> <span class=\"o\">sold</span> since last <span class=\"o\">PvP Blind</span>, updates when <span class=\"o\">PvP Blind</span> is selected"], ["Skip-Off", "<span class=\"bl\">+1</span> Hands and <span class=\"r\">+1</span> Discards per additional <span class=\"o\">Blind</span> skipped compared to your <span class=\"pu\">Nemesis</span>"], ["Asteroid", "Remove 1 level from your <span class=\"pu\">Nemesis'</span> highest level <span class=\"pu\">poker hand</span> at start of <span class=\"o\">PvP Blind</span>"], ["Orange Deck", "Start with a Giga Standard Pack (10 cards, choose 4) and 2 Hanged Man"], ["Violet Deck", "+1 Voucher in the shop. Vouchers are 50% off in Ante 1 and 30% off in Ante 2"]], [["Justice", "Never appears"], ["Speedrun", "Multiplayer Joker, not in this ruleset"], ["Conjoined Joker", "Multiplayer Joker, not in this ruleset"], ["Defensive Joker", "Multiplayer Joker, not in this ruleset"]], [["Hanging Chad", "Retriggers the <span class=\"o\">first and second</span> scoring cards <span class=\"o\">once</span> each <span class=\"mu\">(vanilla: first card twice)</span>"], ["Bloodstone", "Same odds and Mult. In a <span class=\"o\">PvP Blind</span> its hit / miss pattern is fixed for that blind and repeats every hand, the same for both players"], ["Glass Card", "<span class=\"r\">X1.5</span> Mult <span class=\"mu\">(vanilla: X2)</span>. Still 1 in 4 to break"], ["Golden Ticket", "<span class=\"o\">Uncommon</span> <span class=\"mu\">(vanilla: Common)</span>, costs <span class=\"g\">$6</span> <span class=\"mu\">(vanilla: $5)</span>, and can appear with <span class=\"o\">no Gold card</span> in your deck. Effect unchanged"], ["Seltzer", "Lasts <span class=\"o\">8</span> hands <span class=\"mu\">(vanilla: 10)</span>"], ["Turtle Bean", "<span class=\"o\">+4</span> hand size <span class=\"mu\">(vanilla: +5)</span>"], ["Ouija", "Destroys <span class=\"o\">3</span> random cards in hand and converts the rest to one rank, with no hand size loss <span class=\"mu\">(vanilla: converts all, -1 hand size)</span>. Needs 3+ cards in hand"], ["Ice Cream, Seltzer", "Lose a PvP Blind on the PvP clock with hands left and they drain once per unused hand"]]], "Smallworld": [[["Pizza", "At the end of the next <span class=\"o\">PvP Blind</span>, consume this Joker and grant <span class=\"r\">+2</span> discards to you and <span class=\"r\">+1</span> discards to your <span class=\"pu\">Nemesis</span> for the ante"], ["Penny Pincher", "At end of round, earn <span class=\"g\">$1</span> for every <span class=\"g\">$3</span> your <span class=\"pu\">Nemesis</span> spent in corresponding shop <span class=\"o\">last ante</span> <span class=\"mu\">Only appears after your first PvP Blind.</span>"], ["Pacifist", "<span class=\"r\">X10</span> Mult while not in a <span class=\"o\">PvP Blind</span>"], ["Let's Go Gambling", "<span class=\"gr\">1 in 4</span> chance for <span class=\"r\">X4</span> Mult and <span class=\"g\">$10</span>, rolled separately in <span class=\"o\">PvP Blind </span><span class=\"gr\">1 in 4</span> chance to give your <span class=\"pu\">Nemesis</span> <span class=\"g\">$10</span> in <span class=\"o\">PvP Blind</span>"], ["Taxes", "Gains <span class=\"r\">+4</span> Mult for every card your <span class=\"pu\">Nemesis</span> <span class=\"o\">sold</span> since last <span class=\"o\">PvP Blind</span>, updates when <span class=\"o\">PvP Blind</span> is selected"], ["Skip-Off", "<span class=\"bl\">+1</span> Hands and <span class=\"r\">+1</span> Discards per additional <span class=\"o\">Blind</span> skipped compared to your <span class=\"pu\">Nemesis</span>"], ["Asteroid", "Remove 1 level from your <span class=\"pu\">Nemesis'</span> highest level <span class=\"pu\">poker hand</span> at start of <span class=\"o\">PvP Blind</span>"], ["Orange Deck", "Start with a Giga Standard Pack (10 cards, choose 4) and 2 Hanged Man"], ["Violet Deck", "+1 Voucher in the shop. Vouchers are 50% off in Ante 1 and 30% off in Ante 2"]], [["Justice", "Never appears"], ["Speedrun", "Multiplayer Joker, not in this ruleset"], ["Conjoined Joker", "Multiplayer Joker, not in this ruleset"], ["Defensive Joker", "Multiplayer Joker, not in this ruleset"], ["75% of the rest", "Jokers, consumables, vouchers and tags are banned at random each game"]], [["Hanging Chad", "Retriggers the <span class=\"o\">first and second</span> scoring cards <span class=\"o\">once</span> each <span class=\"mu\">(vanilla: first card twice)</span>"], ["Bloodstone", "Same odds and Mult. In a <span class=\"o\">PvP Blind</span> its hit / miss pattern is fixed for that blind and repeats every hand, the same for both players"], ["Glass Card", "<span class=\"r\">X1.5</span> Mult <span class=\"mu\">(vanilla: X2)</span>. Still 1 in 4 to break"], ["Golden Ticket", "<span class=\"o\">Uncommon</span> <span class=\"mu\">(vanilla: Common)</span>, costs <span class=\"g\">$6</span> <span class=\"mu\">(vanilla: $5)</span>, and can appear with <span class=\"o\">no Gold card</span> in your deck. Effect unchanged"], ["Seltzer", "Lasts <span class=\"o\">8</span> hands <span class=\"mu\">(vanilla: 10)</span>"], ["Turtle Bean", "<span class=\"o\">+4</span> hand size <span class=\"mu\">(vanilla: +5)</span>"], ["Ouija", "Destroys <span class=\"o\">3</span> random cards in hand and converts the rest to one rank, with no hand size loss <span class=\"mu\">(vanilla: converts all, -1 hand size)</span>. Needs 3+ cards in hand"], ["Showman", "Its effect is always on: duplicates can appear"]]], "Almanac": [[["Pizza", "At the end of the next <span class=\"o\">PvP Blind</span>, consume this Joker and grant <span class=\"r\">+2</span> discards to you and <span class=\"r\">+1</span> discards to your <span class=\"pu\">Nemesis</span> for the ante"], ["Penny Pincher", "At end of round, earn <span class=\"g\">$1</span> for every <span class=\"g\">$3</span> your <span class=\"pu\">Nemesis</span> spent in corresponding shop <span class=\"o\">last ante</span> <span class=\"mu\">Only appears after your first PvP Blind.</span>"], ["Pacifist", "<span class=\"r\">X10</span> Mult while not in a <span class=\"o\">PvP Blind</span>"], ["Let's Go Gambling", "<span class=\"gr\">1 in 4</span> chance for <span class=\"r\">X4</span> Mult and <span class=\"g\">$10</span>, rolled separately in <span class=\"o\">PvP Blind </span><span class=\"gr\">1 in 4</span> chance to give your <span class=\"pu\">Nemesis</span> <span class=\"g\">$10</span> in <span class=\"o\">PvP Blind</span>"], ["Taxes", "Gains <span class=\"r\">+4</span> Mult for every card your <span class=\"pu\">Nemesis</span> <span class=\"o\">sold</span> since last <span class=\"o\">PvP Blind</span>, updates when <span class=\"o\">PvP Blind</span> is selected"], ["Skip-Off", "<span class=\"bl\">+1</span> Hands and <span class=\"r\">+1</span> Discards per additional <span class=\"o\">Blind</span> skipped compared to your <span class=\"pu\">Nemesis</span>"], ["Asteroid", "Remove 1 level from your <span class=\"pu\">Nemesis'</span> highest level <span class=\"pu\">poker hand</span> at start of <span class=\"o\">PvP Blind</span>"], ["Orange Deck", "Start with a Giga Standard Pack (10 cards, choose 4) and 2 Hanged Man"], ["Violet Deck", "+1 Voucher in the shop. Vouchers are 50% off in Ante 1 and 30% off in Ante 2"]], [["Justice", "Never appears"], ["Speedrun", "Multiplayer Joker, not in this ruleset"], ["Conjoined Joker", "Multiplayer Joker, not in this ruleset"], ["Defensive Joker", "Multiplayer Joker, not in this ruleset"]], [["Hanging Chad", "Retriggers the <span class=\"o\">first and second</span> scoring cards <span class=\"o\">once</span> each <span class=\"mu\">(vanilla: first card twice)</span>"], ["Bloodstone", "Same odds and Mult. In a <span class=\"o\">PvP Blind</span> its hit / miss pattern is fixed for that blind and repeats every hand, the same for both players"], ["Glass Card", "<span class=\"r\">X1.5</span> Mult <span class=\"mu\">(vanilla: X2)</span>. Still 1 in 4 to break"], ["Golden Ticket", "<span class=\"o\">Uncommon</span> <span class=\"mu\">(vanilla: Common)</span>, costs <span class=\"g\">$6</span> <span class=\"mu\">(vanilla: $5)</span>, and can appear with <span class=\"o\">no Gold card</span> in your deck. Effect unchanged"], ["Seltzer", "Lasts <span class=\"o\">8</span> hands <span class=\"mu\">(vanilla: 10)</span>"], ["Turtle Bean", "<span class=\"o\">+4</span> hand size <span class=\"mu\">(vanilla: +5)</span>"], ["Ouija", "Destroys <span class=\"o\">3</span> random cards in hand and converts the rest to one rank, with no hand size loss <span class=\"mu\">(vanilla: converts all, -1 hand size)</span>. Needs 3+ cards in hand"], ["Ice Cream, Seltzer", "Lose a PvP Blind on the PvP clock with hands left and they drain once per unused hand"]]], "Balanced": [[], [["Justice", "Never appears"]], [["Hanging Chad", "Retriggers the <span class=\"o\">first and second</span> scoring cards <span class=\"o\">once</span> each <span class=\"mu\">(vanilla: first card twice)</span>"], ["Bloodstone", "Same odds and Mult. In a <span class=\"o\">PvP Blind</span> its hit / miss pattern is fixed for that blind and repeats every hand, the same for both players"], ["Glass Card", "<span class=\"r\">X1.5</span> Mult <span class=\"mu\">(vanilla: X2)</span>. Still 1 in 4 to break"], ["Ice Cream, Seltzer", "Lose a PvP Blind on the PvP clock with hands left and they drain once per unused hand"]]], "Major League": [[], [], [["Bloodstone", "Same odds and Mult. In a <span class=\"o\">PvP Blind</span> its hit / miss pattern is fixed for that blind and repeats every hand, the same for both players"], ["Comeback money", "$4 x total lives lost so far, paid at cash out after each life loss"], ["Opponent", "Their location is hidden, and so is the timer above 180s"]]], "Vanilla": [[], [], []]}
+const everyGame=[["Banned Jokers", "Mr. Bones, Luchador, Matador, Chicot"], ["Banned Vouchers", "Hieroglyph, Petroglyph, Director's Cut, Retcon <span class=\"mu\">(the first two return in Manhunt)</span>"], ["Banned Tag, Bosses", "Boss Tag. The Wall, Violet Vessel"], ["To Do List", "Same card and payout. Its hand is picked from a fixed list, so both players on a seed get the <span class=\"o\">same hand</span>, on Mac and Windows alike. Applies in any lobby, with or without The Order"], ["Orbital Tag", "The hand it levels is picked the same way"], ["PvP Blind", "Replaces the Boss Blind from the PvP start ante. Pays <span class=\"g\">$5</span> even if you lose it, and gives no $1 per unused hand"], ["Lives", "Failing a blind costs a life, not the run. There is no win at Ante 8"], ["Opponent's Jokers", "Shown on your board but cannot be sold, copied by Ankh or Invisible Joker, or counted by Baseball Card"]]
+let infoTab=0,orderPage=0
+function infoPanel(isMode){
+ const ro=viewing(),list=isMode?modes.filter(m=>m!=='Teams'):[...rules,'Weekly','Every game'],cur=isMode?mode:weekly?'Weekly':rule
+ if(!list.includes(infoSel))infoSel=cur
+ const name=k=>k==='Weekly'?'Bing Bong':k,blocked=!isMode&&infoSel==='Almanac'&&people>2
+ const pick=()=>{if(isMode)mode=infoSel;else if(infoSel==='Weekly'){selectRule('Expanded');weekly=true}else selectRule(infoSel);back()}
+ const side=`<div class="otabs">${list.map(k=>(k==='Every game'?'<hr>':'')+B(name(k)+(k===cur?'<span class="gr inuse">IN USE</span>':''),()=>infoSel=k,k===infoSel?'on':'')).join('')}</div>`
+ const foot=`${ro?'':`<div class="row">${B(blocked?'2 PLAYERS ONLY':infoSel===cur?'SELECTED':'SELECT',pick,'blue" style="font-size:30px;padding:10px;min-width:340px'+(infoSel==='Every game'?';visibility:hidden':''),blocked||infoSel===cur)}</div>`}${B('Back',back,'orange back')}</div>`
+ if(isMode)return `<div class="modal" style="width:860px"><h1>GAME MODE</h1><div class="ob" style="grid-template-columns:200px 1fr;height:250px">${side}
+  <div class="inset odesc"><h3 class="o">${infoSel}</h3><p style="white-space:pre-line;font-size:24px">${gameText[infoSel]}</p></div></div>${foot}`
+ const lists=cardLists[infoSel],all=infoSel==='Every game',labels=['Added','Banned','Changed'],rows=all?everyGame:lists?lists[infoTab]:[],ord=orderOf(infoSel==='Weekly'?'Expanded':infoSel)
+ const empty=infoSel==='Weekly'?'Changes with each weekly ruleset.':`Nothing ${labels[infoTab].toLowerCase()} compared with vanilla Balatro.`
+ return `<div class="modal" style="width:1240px;gap:10px;padding-top:14px"><h1>RULESET</h1><div class="ob" style="grid-template-columns:190px 1fr 270px;height:536px">${side}
+  <div class="inset olist">${all?'<div class="crow none" style="padding:9px">In every PvP game, whatever the ruleset or The Order setting</div>':''}<div class="seg" style="align-self:center;background:none;padding:0${all?';display:none':''}">${labels.map((l,n)=>B(`${l}${lists?' · '+lists[n].length:''}`,()=>infoTab=n,n===infoTab?'red':'off')).join('')}</div>
+   ${rows.length?rows.map(([n,t])=>`<div class="crow"><b>${n}</b><span>${t}</span></div>`).join(''):`<div class="crow none">${empty}</div>`}</div>
+  <div class="inset odesc"><h3 style="color:${(pal[infoSel]||pal.Expanded)[1]}">${name(infoSel)}</h3><p style="white-space:pre-line">${all?'These changes come with multiplayer itself. No ruleset turns them off.':gameText[infoSel]}</p>
+   <div class="ordbox"${all?' style="visibility:hidden"':''}><span>The Order <b class="${orderCls(ord)}">${ord}</b></span>${B('WHAT IS THE ORDER?',to('order'),'slate')}</div></div></div>${foot}`
+}
+function orderGuidePanel(){
+ const [pname,tabs]=orderGuide[orderPage],n=orderGuide.length,[tname,text]=tabs[Math.min(orderTab,tabs.length-1)]
+ const turn=d=>()=>{orderPage=(orderPage+d+n)%n;orderTab=0}
+ return `<div class="modal" style="width:1100px"><h1>WHAT DOES THE ORDER DO?</h1>
+  <p class="lead">What The Order changes compared with vanilla Balatro, read from the mod's code.</p>
+  <div class="ob" style="grid-template-columns:230px 1fr;height:330px"><div class="otabs">${tabs.map(([t],k)=>B(t,()=>orderTab=k,k===Math.min(orderTab,tabs.length-1)?'on':'')).join('')}</div>
+  <div class="inset odesc"><h3 class="o">${tname}</h3><p style="font-size:22px;line-height:1.25">${text}</p></div></div>
+  <div class="row"><div class="step">${B('‹',turn(-1),'red a')}${B(`${pname} <span class="pgn">${orderPage+1}/${n}</span>`,turn(1),'red v" style="width:340px')}${B('›',turn(1),'red a')}</div></div>${B('Back',back,'orange back')}</div>`
+}
+const viewing=()=>historyStack.some(p=>p==='guest'||p==='joined')
+const standard=()=>rule==='Expanded'&&!weekly&&['Head-to-Head','Nemesis'].includes(mode)&&lives===4
+const rankedTag=()=>{const st=[page,...historyStack];return st.includes('room')?(standard()?' · Ranked legal':''):st.includes('guest')?' · Ranked legal':st.includes('online')?' · Ranked verified':''}
+
+/* ---------- screens ---------- */
+function menu(){
+ if(!after)return logo(118,733)+`<div class="bar">${B('FIND<br>GAME',to('ranked'),'blue')}${B('LEADER-<br>BOARD',to('boards'),'teal mid')}${B('PRACTICE',to('practice'),'orange mid')}
+  <div class="cluster"><span class="vl">JOIN LOBBY</span><div class="col">${B('BY CODE',to('join'),'red')}${B('FROM CLIPBOARD',to('guest'),'purple')}</div></div>${B('CREATE<br>LOBBY',to('create'),'green')}</div>`
+ const duo=people>1&&!Q()
+ const sub=t=>Q()?'':`<small>${t}</small>`
+ return logo(96,700)+`<div class="news">${alm(40)}<span class="t"><span class="sticker">NEW!</span> <span class="g">Almanac</span> is here<small>Featured 1v1 · online and in private games</small></span>${B('HOW TO PLAY',to('almanac'),'orange')}</div>
+ <div class="bar">${B(`${duo?'PLAY EACH OTHER':'PLAY WITH FRIENDS'}${sub(duo?'Private game · '+people+' players':'Create or join by code')}`,duo?create:to('friends'),'green hero')}
+ ${B(`PLAY ONLINE${sub(duo?'Browse together':'Find an opponent or browse')}`,to('online'),'blue hero')}
+ <div class="col">${B('PRACTICE',to('practice'),T('orange','teal'))}${Q()?B('MAIN MENU',()=>0,'orange'):B('LEADERBOARD',to('boards'),'teal')}</div></div>`
+}
+function card({head,f,cls='blue',dis=false,k,title,desc,stats='',foot='',art}){
+ return `<div class="card">${B(head,f,cls,dis)}${pill(k,title)}${art||(k==='Almanac'?alm(52):chip(k))}<div class="desc">${desc}</div>${stats?`<div class="stats">${stats}</div>`:''}${foot}</div>`
+}
+function picker(p){
+ const ranked=p==='ranked',creating=p==='create',group=historyStack.includes('party')
+ const order=ranked?['Vanilla','Balanced','Expanded','Major League','Smallworld','Almanac']:creating?['Nemesis','Battle Royale','Manhunt','Teams','Party']:['Nemesis','Battle Royale','Teams','Smallworld']
+ const tabs=creating||group?'':`<div class="tabs" style="top:${ranked||p==='casual'?250:268}px">${B('RANKED',()=>page='ranked',p==='ranked'?'red':'grey')}${B('CASUAL',()=>page='casual',p==='casual'?'blue':'grey')}</div>`
+ const live={Expanded:[1,30],'Battle Royale':[0,3]}
+ return logo(creating?20:6,creating?680:650)+tabs+`<div class="cards" style="top:${creating?330:300}px">`+order.map(k=>{
+  const preview=k==='Almanac'
+  const name=k==='Smallworld'?'Small World':label(k)
+  const desc=k==='Nemesis'?(creating?'1v1 with a friend<br>3+: rivals rotate each ante':'Casual 1v1<br>Find an opponent'):k==='Expanded'?'Balanced plus reworks & MP cards':k==='Vanilla'?'Normal Balatro with PvP blinds':k==='Major League'?'Follows the MLBa ruleset':k==='Party'?'Queue together vs others in Casual<br>Not a private game':descriptions[k]
+  const [q,g]=live[k]||[0,0]
+  const stats=creating?stat('Players',k==='Party'?'2-8':'2-16').replace('class="stat"','class="stat" style="grid-column:span 2"'):
+   (ranked&&!preview?stat('Rating','600')+stat('Placement','0/5'):'')+(preview?'':stat('In Queue',q)+stat('In Game',g))
+  const foot=preview?B('How to play<br>Almanac',to('almanac'),'orange'):['Balanced','Expanded','Smallworld','Nemesis','Battle Royale','Teams'].includes(k)&&!creating?B('Uses<br>The Order',()=>{},'blue'):''
+  return card({head:preview?'Coming Soon!':creating?'CREATE':'QUEUE',cls:'orange',art:preview?chip('Expanded'):'',dis:preview||(group&&k==='Nemesis'),
+   f:()=>{if(!creating)return search(name+(ranked?' Ranked':' · Casual'));host();mode=k;go(k==='Party'?'party':'room')},
+   k:k==='Smallworld'&&ranked?'Smallworld Ranked':k,title:name+(ranked&&!preview?'<br>Ranked':creating&&k==='Nemesis'?'<br>(Default)':''),desc,stats,foot})
+ }).join('')+'</div>'
+}
+function practice(){
+ return logo(6,650)+`<div class="cards" style="top:300px${T('',';bottom:80px')}">`+['Balanced','Expanded','Vanilla','Smallworld'].map(k=>card(after?{head:'START',cls:'green',f:()=>launch('Solo · '+k),k,title:k,desc:descriptions[k],stats:stat('Best','—')+stat('Runs','0')}:{head:'START',cls:'orange',f:()=>{practiceRule=k;go('deck')},k,title:k,desc:k==='Expanded'?'Private default<br>Balanced plus reworks & MP cards':k==='Vanilla'?'Normal Balatro with PvP blinds':descriptions[k],stats:stat('Players','1').replace('class="stat"','class="stat" style="grid-column:span 2"')})).join('')+'</div>'+pageBack()
+}
+function online(){
+ if(people>1&&!Q())return logo(30,560)+`<div class="modal" style="top:520px;width:640px"><h1>Your party · ${people}</h1><p class="lead">1v1 searches are solo. Join an open game together or play each other.</p>
+  <div class="row">${B('PLAY EACH OTHER',create,'green big')}${B('BROWSE TOGETHER',to('browse'),'teal big')}</div></div>`
+ const solo=Q()&&people>1
+ const queue=(f,dis=false)=>B(solo?'SOLO ONLY':'QUEUE',f,'blue',solo||dis)
+ const f=(o)=>`<div class="fmt ${o.cls||''}"><div class="fl">${pill(o.k,o.title)}${o.art||chip(o.k,56)}</div><div class="fm"><div class="desc">${o.desc}</div><div class="stats">${o.stats}</div></div><div class="fr">${o.btns}</div>${o.tag?`<span class="sticker">${o.tag}</span>`:''}</div>`
+ return logo(-14,400)+
+ `<div class="sect" style="top:256px"><span>THE MAIN GAME</span></div>
+ <div class="fmts" style="top:286px">${f({k:'Ranked',title:'Ranked',art:chip('Expanded',56),desc:'1v1 · Expanded',stats:stat('Rating','1432')+stat('In Queue','14')+stat('In Game','61'),btns:queue(()=>search('Expanded Ranked'))})}
+ ${f({k:'Unranked',title:'Unranked',desc:'1v1 · No rating change<br><span class="mu" style="font-size:'+T(16,18)+'px">'+T('Expanded · Vanilla · Balanced',[...accepted].join(' · '))+'</span>',stats:stat('Rulesets',accepted.size)+stat('In Queue','9')+stat('In Game','22'),btns:queue(Q()?()=>search('Unranked · '+[...accepted].join(' / ')):to('accept'),Q()&&!accepted.size)+B('RULESETS',to('accept'),'slate sm')})}</div>
+ <div class="sect" style="top:470px"><span>SPECIAL FORMATS</span></div>
+ <div class="fmts" style="top:500px">${f({k:'Smallworld Ranked',title:'Smallworld',cls:'world',tag:'RANKED',desc:'75% of cards banned at random',stats:stat('Rating','1182')+stat('In Queue','2')+stat('In Game','6'),btns:queue(()=>search('Smallworld Ranked'))+B('STANDINGS',to('boards'),'teal sm')})}
+ ${f({k:'Almanac',title:'Almanac',cls:'featured',tag:'NEW · FEATURED',art:alm(42),desc:'Stack decks. Share boss effects.',stats:stat('Skill','Hidden')+stat('In Queue','5')+stat('In Game','18'),btns:queue(()=>search('Almanac · Skill matched · No ladder'))+B('HOW TO PLAY',to('almanac'),'orange sm')})}</div>
+ <div class="at" style="top:${T(694,680)}px">${Q()?'':B('BROWSE OPEN GAMES',to('browse'),'teal" style="font-size:26px;padding:10px 26px')}${Q()?B('LEADERBOARD',to('boards'),'slate" style="font-size:26px;padding:10px 26px')+' '+B('THE ORDER',to('order'),'slate" style="font-size:26px;padding:10px 26px'):''}</div>`+pageBack()
+}
+function lobbyBar(primary){
+ const deckBtn=`${B(`${decks[deck][0]}<br>${rule==='Almanac'?'Stake draft':stake+' Stake'}`,to(after?'options':'deck'),'purple mid')}`
+ const code=after&&!Q()?`<div class="cluster"><span class="vl">INVITE</span><div class="col">${B(shared?'SENT TO DAVE':'SEND TO DAVE',()=>shared=true,'blue',shared)}${B('COPY CODE',()=>{},'purple')}</div></div>`
+  :`<div class="cluster"><span class="vl">LOBBY CODE</span><div class="col">${B(codeShown?'ABCDE':'VIEW CODE',()=>codeShown=!codeShown,'green')}${B('COPY CODE',()=>{},'purple')}</div></div>`
+ return `<div class="bar">${primary}${B('LOBBY<br>OPTIONS',to('options'),'orange mid')}${deckBtn+(Q()?'':code)}${B('LEAVE<br>LOBBY',home,'red')}</div>`
+}
+function room(){
+ const invalid=rule==='Almanac'&&(people!==2||!['Nemesis','Head-to-Head'].includes(mode))
+ const startBtn=B(people<2?'START<br>GAME':invalid?T('NEEDS<br>2 PLAYERS','2 PLAYERS<br>ONLY'):'START<br>GAME',()=>launch(`${mode} · ${weekly?'Bing Bong':label(rule)}`),'green',people<2||invalid)
+ if(!after)return logo(-56,470)+seats(4,236)+`${standard()?'<div class="at vbadge" style="top:424px">Verified Lobby</div>':''}<div class="lps" style="top:462px">${lp('Game Mode',mode)}${lp('Ruleset',rule)}</div><div class="tagline" style="top:540px">RULESET DEFAULTS</div>`+lobbyBar(startBtn)
+ const nSeats=['Head-to-Head'].includes(mode)&&!['Teams','Manhunt','Battle Royale'].includes(mode)?Math.max(2,people):4
+ const cur=weekly?'Weekly':rule
+ const seg=`<div class="seg">${['Expanded','Vanilla'].map(k=>B(k,()=>selectRule(k),cur===k?'green':'off')).join('')}${B('More…',to('options'),'off')}</div>`
+  const plate=`<span class="mu">${open?'OPEN GAME':'PRIVATE GAME'}</span><b class="g">ABCDE</b>`
+ if(Q()){
+  const why=invalid?'ALMANAC IS FOR 2 PLAYERS':mode==='Head-to-Head'&&people>2?'OPPONENTS ROTATE EACH ANTE':''
+  const invite=B(copied===people?'<b class="g">ABCDE</b><small>CODE COPIED</small>':'<i>+</i>INVITE',()=>copied=people,'invseat" aria-label="Invite: show and copy lobby code')
+  return seats(mode==='Head-to-Head'?Math.min(4,rule==='Almanac'?Math.max(2,people):people+1):4,170,undefined,people<4?invite:'')+
+  `<div class="lps" style="top:420px">${lp('Game Mode',mode,mode,to('modeinfo'))}<div class="seg">${['Expanded','Vanilla'].map(k=>B(k,()=>selectRule(k),cur===k?'green':'off')).join('')}${B(['Expanded','Vanilla'].includes(cur)?'More…':cur==='Weekly'?'Bing Bong':label(cur),to('ruleinfo'),['Expanded','Vanilla'].includes(cur)?'off':'green')}</div></div>${why?`<div class="tagline" style="top:504px">${why}</div>`:''}`+lobbyBar(startBtn)
+ }
+ return `<div class="plate">${plate}</div>`+seats(nSeats,212)+
+ `<div class="lps" style="top:408px">${lp('Game Mode',mode,mode,to('options'))}${['Expanded','Vanilla'].includes(cur)?'':lp(cur==='Weekly'?'This week':'Ruleset',cur)}${seg}</div>
+ <div class="tagline" style="top:486px">${lives} LIVES · ${rule==='Almanac'?'STAKE DRAFT':stake.toUpperCase()+' STAKE'}${locks.size?' · '+locks.size+' LOCKED':''}</div>
+ <div class="subrow" style="top:524px">${B(open?'MAKE PRIVATE':'LIST PUBLICLY',()=>open=!open,'slate')}${B('BROWSE GAMES',to('browse'),'teal')}${rule==='Almanac'?B('HOW TO PLAY',to('almanac'),'orange'):B('TRY ALMANAC',()=>selectRule('Almanac'),'gold',people>2)}</div>`+lobbyBar(startBtn)
+}
+function guestRoom(hostName,list,m,r,readyLabel,readyF){
+ return (Q()?seats(Math.max(m==='Head-to-Head'?2:4,list.length),170,list)+`<div class="lps" style="top:420px">${lp('Game Mode',m,m,to('modeinfo'))}${lp('Ruleset',r,undefined,to('ruleinfo'))}</div>${m==='Head-to-Head'&&list.length>2?'<div class="tagline" style="top:504px">OPPONENTS ROTATE EACH ANTE</div>':''}`
+ :`<div class="plate"><span class="mu">${hostName.toUpperCase()}'S GAME</span></div>`+seats(Math.max(4,list.length),212,list)+
+ `<div class="lps" style="top:408px">${lp('Game Mode',m)}${lp('Ruleset',r)}</div><div class="tagline" style="top:486px">HOST CONTROLS THE SETTINGS</div>`)+
+ `<div class="bar">${B(readyLabel,readyF,'green')}${B('LOBBY<br>OPTIONS',to('guestopts'),'orange mid')}${B('LEAVE<br>LOBBY',back,'red')}</div>`
+}
+function partyBefore(){
+ return logo(-56,470)+seats(4,300)+`<div class="at vbadge" style="top:490px">Verified Lobby</div>`+
+ `<div class="bar">${B('FIND<br>GAME',()=>go('casual'),'blue',people<2)}<div class="cluster"><span class="vl">LOBBY CODE</span><div class="col">${B('VIEW CODE',()=>{},'green')}${B('COPY CODE',()=>{},'purple')}</div></div>${B('LEAVE<br>LOBBY',home,'red')}</div>`
+}
+function result(){
+ const queued=backTo==='search'
+ const opp=queued?(game.includes('Almanac')||game.startsWith('Unranked')?['Opponent','Unranked']:['Opponent','Elo 1488']):null
+ const list=queued?[['You',game.includes('Ranked')?'Elo 1432':'You'],opp]:names.slice(0,Math.max(2,people)).map(n=>[n,n==='You'?'Host':'Player'])
+ const cards=list.map(([n,s],i)=>`<div class="pcard">${n}<div class="pc ${i%2?'red':''}"><span></span><i>${suits[i%4]}</i><span></span></div><small>${s}</small></div>`)
+ return `<div class="mf"><h1>${queued?'MATCH FOUND':'GAME STARTING'}</h1><div class="vs">${cards.length===2?cards[0]+'<b>VS</b>'+cards[1]:cards.join('')}</div><p>${game}</p><p class="mu" style="font-size:22px">Shuffling the deck…</p></div>`
+}
+function scene(p){
+ switch(p){
+ case 'home':return menu()
+ case 'create':case 'ranked':case 'casual':return picker(p)
+ case 'practice':return practice()
+ case 'online':return online()
+ case 'room':return room()
+ case 'guest':return guestRoom('Dave',['Dave','You'],after?'Head-to-Head':'Nemesis','Expanded','READY',()=>launch('1v1 against Dave · Expanded'))
+ case 'joined':{const [h,m,r]=game.split(' · ');return guestRoom(h,[h,...names.slice(0,people)],m,Object.keys(short).find(k=>short[k]===r)||r,'READY',()=>launch(game))}
+ case 'party':return partyBefore()
+ case 'result':return result()
+ }
+ return ''
+}
+
+/* ---------- modals ---------- */
+function options(guest=false){
+ const list=after?[...rules,'Weekly']:['Vanilla','Balanced','Expanded','Almanac','Smallworld']
+ const cur=weekly?'Weekly':rule
+ const cyc=(arr,v,d)=>arr[(arr.indexOf(v)+d+arr.length)%arr.length]
+ const setRule=k=>{if(k==='Weekly'){selectRule('Expanded');weekly=true}else selectRule(k)}
+ const ro=guest
+ const lockB=key=>{
+  if(!after||ro||Q())return ''
+  const forced=key==='Stake'&&rule==='Almanac',on=locks.has(key)
+  const name=Q()?`" aria-pressed="${on}" aria-label="Keep ${key} when randomizing`:''
+  return B(ico(Q()&&!forced?'pin':on||forced?'lock':'open',18),()=>on?locks.delete(key):locks.add(key),'lockb '+(on?'teal':'slate')+name,forced)
+ }
+ const step=(val,dec,inc,c='red',dis=false)=>`<div class="step">${B('‹',dec,c+' a',dis||ro)}${B(val,()=>{},c+' v',dis||ro)}${B('›',inc,c+' a',dis||ro)}</div>`
+ const tabs=['Match','Decks & Seed','Blinds','Round Loss','Clock','Mutators']
+ const rows={
+  Match:[['Lives',step(lives,()=>lives=Math.max(1,lives-1),()=>lives=Math.min(9,lives+1)),lockB('Lives')],['PvP from Ante',step(2,()=>{},()=>{})],['Score Preview',step('On',()=>{},()=>{},'green')]],
+  'Decks & Seed':[['Stake',step(rule==='Almanac'?'Draft':stake,()=>stake=cyc(stakes,stake,-1),()=>stake=cyc(stakes,stake,1),'red',rule==='Almanac'),lockB('Stake')],['Deck',step('Red',()=>{},()=>{})],['Seed',step('Random',()=>{},()=>{},'green')]],
+  Blinds:[['Boss Blind effects',step('On',()=>{},()=>{},'green')],['The Order',step(rule==='Vanilla'?'Off':'On',()=>{},()=>{},'green')]],
+  'Round Loss':[['Lose a life on',step('PvP blind',()=>{},()=>{})]],
+  Clock:[['Timer',step(rule==='Major League'?'Locked':'Off',()=>{},()=>{},'green',rule==='Major League')],['Base Time',step('120s',()=>{},()=>{},'red',rule==='Major League')]],
+  Mutators:[['Bing Bong',step(weekly?'On':'Off',()=>{},()=>{},'green')],['Shared Pockets',step('Off',()=>{},()=>{},'green')]]
+ }
+ const info={Match:['Lives','Starting lives per player.',4],'Decks & Seed':['Deck Mode','Select: the host picks one deck.<br>Draft: the players draft it.<br>Different: each player picks.','Select'],Blinds:['Boss Blind Effects','Keep the Boss Blind’s effect during PvP.','Off'],
+  'Round Loss':['Comeback $','Get a cash-out bonus after losing a life.','On'],Clock:['Timer','Enable the match clocks. Your ruleset determines when they run.','On'],Mutators:['Trap Cards','Trap booster packs can appear in the shop.','Off']}
+ if(!after)Object.assign(rows,{'Decks & Seed':[['Deck Mode',step('Select',()=>{},()=>{})],['Seed',step('Random',()=>{},()=>{})]],
+  Blinds:[['Boss Blind Effects',step('Off',()=>{},()=>{},'green')],['The Order',step(orderOf(rule),()=>{},()=>{},'green',orderLocked(rule))]],
+  'Round Loss':[['Comeback $',step('On',()=>{},()=>{},'green')],['Blind Reward on Loss',step('Off',()=>{},()=>{},'green')],['Life on Non-PvP Loss',step('On',()=>{},()=>{},'green')]],
+  Clock:[['Timer',step('On',()=>{},()=>{},'green')],['Base Time',step('150s',()=>{},()=>{})],['Skip Increment',step('60s',()=>{},()=>{})],['PvP Countdown',step('3s',()=>{},()=>{})]],
+  Mutators:[['Trap Cards',step('Off',()=>{},()=>{},'green')]]})
+ const allLocked=['Ruleset','Lives','Stake'].every(k=>locks.has(k)||(k==='Stake'&&rule==='Almanac'))
+ const head=`<div class="oh">
+  ${after&&!ro?B('‹',()=>mode=cyc(Q()?modes.filter(m=>m!=='Teams'):modes,mode,-1),'red arr',rule==='Almanac'):''}${lp('Game Mode',mode)}${after&&!ro?B('›',()=>mode=cyc(Q()?modes.filter(m=>m!=='Teams'):modes,mode,1),'red arr',rule==='Almanac'):''}
+  <span style="width:10px"></span>
+  ${B('‹',()=>setRule(cyc(list,cur,-1)),'red arr',ro)}${lp(cur==='Weekly'?'This week':'Ruleset',cur)}${B('›',()=>setRule(cyc(list,cur,1)),'red arr',ro)}${lockB('Ruleset')}
+  <span class="sp"></span>${after&&!ro&&!Q()?B(ico('die',20,'#fff')+' RANDOM',roll,'purple big',allLocked):''}${ro?'':B('Ruleset defaults',()=>{lives=4;stake='White'},'green big')}</div>`
+ const featured=after&&!ro&&!Q()?`<hr>${B(alm(18)+'Almanac',()=>selectRule('Almanac'),'gold ft',people>2)}${B(chip('Weekly',22)+'This week',()=>{selectRule('Expanded');weekly=true},'purple ft')}`:''
+ const desc=`<div class="inset odesc"><h3 style="color:${(pal[cur]||pal.Expanded)[1]}">${cur==='Weekly'?'Bing Bong':label(cur)}</h3><p>${descriptions[cur]}</p>
+  ${after?`<p class="mu">${cur==='Almanac'?'Head-to-Head only · stake is drafted':cur==='Major League'?'Tournament preset':''}</p>
+  ${!ro&&!Q()?`<p class="o" style="margin-top:auto">${locks.size?T('Locked: ','Kept: ')+[...locks].join(', ')+'.<br>':''}Random rerolls ${allLocked?'nothing':T('everything unlocked','everything not kept')}.${Q()?' Kept settings stay on this machine.':''}</p>`:''}`:''}</div>`
+ const [iname,itext,idef]=info[optTab]
+ const descNow=after?desc:`<div class="inset odesc"><h3>${iname}</h3><p>${itext}</p><p class="mu">Default <span style="color:#fff;margin-left:10px">${idef}</span></p></div>`
+ return `<div class="modal" style="width:1068px">${head}<div class="ob"><div class="otabs">${tabs.map(t=>B(t,()=>optTab=t,t===optTab?'on':'')).join('')}${featured}</div>
+  <div class="inset olist">${rows[optTab].map(([l,c,x=''])=>`<div class="opt"><span>${l}</span>${c}${x}</div>`).join('')}</div>${descNow}</div>
+  ${Q()&&!ro?'':`<div class="foot">${ro?'Only the host can change Lobby Options.':after?'Locks stay on this machine. Random keeps locked settings and rerolls the rest.':'Reset uses this ruleset’s default. Restore Expanded clears all choices and returns to Expanded.'}</div>`}
+  ${B(ro?'Back':'Back',back,'orange back')}</div>`
+}
+function boards(){
+ const tabs=after?[['Expanded',''],['Smallworld',''],['MLBa','Under review'],['Vanilla','Past season'],['Balanced','Past season']]:[['Balanced',''],['Expanded',''],['Vanilla',''],['MLBa',''],['Smallworld','']]
+ if(!board||!tabs.some(t=>t[0]===board))board=tabs[0][0]
+ const seed=[...board].reduce((a,c)=>a+c.charCodeAt(0),0)
+ const rows=handles.slice(0,8).map((h,i)=>{const r=Math.round(1720-i*31-(seed%37)*(i%3));const w=8+((seed*(i+3))%23),l=3+((seed+i*7)%15)
+  return `<div class="lr"><span class="p red">#${i+1}</span><span>${handles[(i+seed)%10]}</span><span class="p blue">${r}</span><span class="p purple">${(((seed*97+i*7919)%900)+100)/100}e${9+((seed+i)%8)}</span><span class="c green">${w}</span><span class="c red">${l}</span></div>`}).join('')
+ const note=tabs.find(t=>t[0]===board)[1]
+ return `<div class="modal" style="width:1000px"><div class="ltabs">${tabs.map(([t,s])=>B(t+(s?`<small>${s}</small>`:''),()=>board=t,t===board?'on':'')).join('')}</div>
+ <div class="lb"><div class="lr h"><span>#</span><span>Player</span><span>RATING</span><span>BEST</span><span class="gr">W</span><span class="r">L</span></div>${rows}</div>
+ ${note?`<div class="foot" style="color:#c9d3d6">${note==='Under review'?'MLBa ladder: decision open. Standings shown as today.':'Final standings kept. Ladder closed.'}</div>`:''}
+ <div class="row">${B('‹',()=>{},'grey" style="width:46px',true)}<span style="align-self:center;font-size:24px">Page 1 / 2</span>${B('›',()=>{},'red" style="width:46px')}</div>
+ <div class="row">${B('View full leaderboards',()=>{},'blue" style="font-size:22px;padding:8px 40px')}</div>${B('Back',back,'orange back')}</div>`
+}
+const pasteCode=()=>{$('code').value='ABCDE';return false}
+const joinCode=()=>{
+ if($('code').value.trim().toUpperCase()!=='ABCDE'){$('code').setCustomValidity('Use ABCDE in this demo');$('code').reportValidity();return false}
+ go('guest')
+}
+function join(){
+ if(!after)return `<div class="modal" style="width:440px;gap:16px"><h1 style="font-size:28px">LOBBY CODE</h1>
+ <input class="code" id="code" aria-label="Lobby code" maxlength="5" placeholder="LOBBY CODE" spellcheck="false" style="font-size:26px;width:250px;letter-spacing:.08em;background:#4091F7;border:0;padding:8px 0 5px">
+ <div class="row">${B('JOIN LOBBY',joinCode,'green" style="font-size:22px;padding:8px 14px')}</div>${B('Back',back,'orange back')}</div>`
+ return `<div class="modal" style="width:620px"><h1>JOIN LOBBY</h1><p class="lead">Dave sent you a code. Try <span class="g">ABCDE</span>.</p>
+ <input class="code" id="code" aria-label="Lobby code" maxlength="5" value="ABCDE" spellcheck="false">
+ <div class="row">${B('PASTE',pasteCode,'purple" style="font-size:28px;padding:12px 26px')}${B('JOIN',joinCode,'green" style="font-size:28px;padding:12px 40px')}</div>${B('Back',back,'orange back')}</div>`
+}
+function friends(){
+ if(Q())return `<div class="modal" style="width:820px"><h1>PLAY WITH FRIENDS</h1>
+ <p class="lead">Create gets a code right away. Head-to-Head · Expanded by default; switch to Vanilla in the lobby.</p>
+ <div class="row" style="gap:16px">${B('CREATE<br>LOBBY',create,'green" style="font-size:40px;width:300px')}
+ <div class="cluster"><span class="vl">JOIN LOBBY</span><div class="col" style="min-width:340px"><input class="code" id="code" aria-label="Lobby code" maxlength="5" placeholder="CODE" spellcheck="false" style="font-size:40px;width:100%">
+ <div class="row joinrow">${B('PASTE',pasteCode,'purple')}${B('JOIN',joinCode,'green')}</div></div></div></div>${B('Back',back,'orange back')}</div>`
+ return `<div class="modal" style="width:820px"><h1>PLAY WITH FRIENDS</h1>
+ <div class="row" style="gap:16px">${B('CREATE GAME<small>Get a code now. Pick the game after.</small>',create,'green" style="font-size:40px;width:380px;padding:18px 10px')}
+ <div class="cluster"><span class="vl">JOIN GAME</span><div class="col" style="min-width:260px">${B('BY CODE',to('join'),'red')}${B('FROM CLIPBOARD',to('join'),'purple')}</div></div></div>
+ <div class="foot">Head-to-Head · Expanded by default. Vanilla is one click away in the lobby.</div>${B('Back',back,'orange back')}</div>`
+}
+function partyModal(){
+ return `<div class="modal" style="width:760px"><h1>YOUR PARTY · ${people}</h1>
+ <div class="row" style="background:#212B2D;border-radius:12px;padding:10px">${Array.from({length:4},(_,i)=>i<people?pcard(i):'<div class="cb"></div>').join('')}</div>
+ <p class="lead">Invite first, choose the game after. The party stays together between games.</p>
+ <div class="row">${B('PLAY EACH OTHER',create,'green" style="font-size:28px;padding:14px 20px',people<2)}${B('BROWSE TOGETHER',to('browse'),'teal" style="font-size:28px;padding:14px 20px')}</div>${B('Back',back,'orange back')}</div>`
+}
+function accept(){
+ return `<div class="modal" style="width:780px"><h1>UNRANKED · 1v1</h1><p class="lead">Happy to play any checked ruleset. Fewer choices can mean a longer wait.</p>
+ <div class="row">${rules.slice(0,3).map(k=>{const on=accepted.has(k);return `<div class="toggle ${on?'on':''}">${pill(k)}${chip(k,56)}<div class="desc">${descriptions[k]}</div>${B(on?ico('check',16)+' PLAYING':'SKIPPED',()=>on?accepted.delete(k):accepted.add(k),on?'green':'grey')}</div>`}).join('')}</div>
+ ${B(accepted.size?T('FIND GAME','QUEUE'):'CHOOSE ONE',()=>search('Unranked · '+[...accepted].join(' / ')),'blue" style="font-size:34px;padding:14px',!accepted.size)}${B('Back',back,'orange back')}</div>`
+}
+function browse(){
+ const games=[['Mika','Teams','Expanded',2,4],['Monty','Battle Royale','Smallworld',4,8],['Kai','Manhunt','Vanilla',3,4],['Ace','Head-to-Head','Weekly',1,2]]
+ return `<div class="modal" style="width:960px"><h1>${T('OPEN GAMES','OPEN LOBBIES')}</h1>${T(`<p class="lead">Joining as ${people}. Your group joins together and stays together.</p>`,'')}<div class="list">`+
+ games.map(([h,m,r,n,max])=>`<div class="li"><span>${h}</span>${pill(m)}<span class="mu">${label(r)}</span><span class="n">${n}/${max}</span>${B(max-n<people?T('TOO FULL','FULL'):T('JOIN '+people,'JOIN'),()=>{game=`${h} · ${m} · ${label(r)}`;go('joined')},'green',max-n<people)}</div>`).join('')+
+ `</div><div class="row">${historyStack.at(-1)==='room'?'':B(T('HOST AN OPEN GAME','HOST AN OPEN LOBBY'),()=>{create();open=true},'orange" style="font-size:24px;padding:10px 30px')}</div>${B('Back',back,'orange back')}</div>`
+}
+function almanac(){
+ const fromRoom=historyStack.at(-1)==='room'
+ const how=`<div class="how">${alm(170)}<div class="inset">
+  <div><h3>Before the run</h3><p>Draft a <span class="g">stake</span> together. Both players start with the <span class="g">Almanac Deck</span>.</p></div>
+  <div><h3>Antes 2, 3, 5 & 7</h3><p>Choose one of <span class="bl">three decks</span>. Keep its effects alongside your earlier picks.</p></div>
+  <div><h3>From Ante 3</h3><p>Before each PvP blind, each player picks a <span class="r">boss effect</span> in secret. <span class="r">Both</span> effects apply to <span class="r">both</span> players.</p></div></div></div>`
+ const btns=!after?'':fromRoom?B('Use in this lobby',()=>{selectRule('Almanac');back()},'green" style="font-size:26px;padding:12px 30px',people>2):
+  B(T('FIND OPPONENT','QUEUE'),()=>search('Almanac · Skill matched · No ladder'),'blue" style="font-size:26px;padding:12px 24px',people!==1)+B('HOST 1v1',()=>{create();selectRule('Almanac')},'green" style="font-size:26px;padding:12px 24px',people>2)
+ return `<div class="modal" style="width:900px"><h1 class="g" style="font-size:48px">Almanac ${after?'<span class="sticker" style="font-size:20px">NEW!</span>':''}</h1><p class="lead">Your deck grows. The rules get worse.</p>${how}
+ ${after?`<div class="foot" style="color:#c9d3d6">Online: own skill rating for matchmaking. No leaderboard points.${people>2?' Needs exactly two players.':''}</div><div class="row">${btns}</div>`:'<div class="foot">Preview. Almanac is not playable yet.</div>'}${B('Back',back,'orange back')}</div>`
+}
+function searching(){
+ const s=Math.floor((Date.now()-searchStart)/1000)
+ return `<div class="modal" style="width:560px"><h1>SEARCHING</h1><div class="spin"><i class="cb"></i><i class="cb"></i><i class="cb"></i></div>
+ <p class="lead"><span class="g">${queue}</span></p><p class="lead mu" id="timer">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</p>${B('Cancel',back,'red back')}</div>`
+}
+function deckPanel(){
+ const ro=viewing(),d=decks[deck],alm=rule==='Almanac',draft=after&&deckMode==='Draft',prac=!after&&historyStack.at(-1)==='practice'
+ const arrow=(t,f,dis)=>B(t,f,'red arr" style="height:auto;align-self:stretch',dis||ro)
+ const dots=(n,cur)=>`<div class="dots">${Array.from({length:n},(_,k)=>`<i class="${k===cur?'on':''}"></i>`).join('')}</div>`
+ const white=t=>`<div class="wbox">${t}</div>`
+ const seeds=['Random','Set','Different'],dmodes=['Select','Draft','Different']
+ return `<div class="modal" style="width:800px;gap:10px"><div class="ltabs" style="justify-content:center;margin-top:8px">${B('<i class="tri"></i>New Run',()=>{},'on" style="flex:0 0 190px;position:relative')}${prac?'':B('Challenges',()=>{},'on" style="flex:0 0 190px')}</div>
+ <div class="row" style="gap:8px">${arrow('‹',()=>deck=(deck+decks.length-1)%decks.length,draft)}
+  <div class="inset" style="flex:1;display:flex;gap:14px;align-items:center;padding:14px">${draft?'<div class="cb"></div>':`<div class="stack">${deckArt(deck)}</div>`}
+   <div class="lcol"><div style="font-size:30px;text-align:center">${draft?'Deck Draft':d[0]}</div>${white(draft?'Players draft their decks before the run starts':d[3])}</div>
+   <div class="wins">${stakes.map((k,n)=>`<i style="background:${n===0?stakeInfo[k][0]:'#4f6367'}"></i>`).join('')}</div></div>
+  ${arrow('›',()=>deck=(deck+1)%decks.length,draft)}</div>${dots(decks.length,deck)}
+ <div class="row" style="gap:8px">${arrow('‹',()=>stake=cycle(stakes,stake,-1),alm)}
+  <div class="inset" style="flex:1;display:flex;gap:14px;align-items:center;padding:10px 14px"><span class="vl" style="color:#4f6367;font-size:22px">Stake</span>${stakeChip(stake,56)}
+   <div class="lcol"><div style="font-size:26px;text-align:center">${alm?'Stake draft':stake+' Stake'}</div>${white(alm?'Both players draft the stake before the run':stakeInfo[stake][1])}</div></div>
+  ${arrow('›',()=>stake=cycle(stakes,stake,1),alm)}</div>${dots(stakes.length,stakes.indexOf(stake))}
+ ${Q()?`<div class="inset olist">${optRow('Seed'+(seedMode==='Set'?' <span class="g" style="letter-spacing:.12em;margin-left:12px">A1B2C3D4</span>':''),stepper(seedMode,()=>seedMode=cycle(seeds,seedMode,-1),()=>seedMode=cycle(seeds,seedMode,1),'green',ro))}
+  ${optRow('Deck Mode',stepper(deckMode,()=>deckMode=cycle(dmodes,deckMode,-1),()=>deckMode=cycle(dmodes,deckMode,1),'green',ro||alm))}</div>`:''}
+ <div class="row" style="align-items:center">${prac?`<span style="font-size:18px">Seeded Run</span><i style="width:26px;height:26px;border-radius:50%;background:#212B2D;border:3px solid #dfe6e6"></i>`:''}${prac?B('PLAY',()=>launch('Solo · '+practiceRule),'blue" style="font-size:40px;width:340px;padding:10px'):B('SELECT',back,'blue" style="font-size:40px;width:340px;padding:10px',ro)}</div>${B('Back',back,'orange back')}</div>`
+}
+function modal(p){
+ switch(p){
+ case 'options':return options()
+ case 'guestopts':return options(true)
+ case 'deck':return deckPanel()
+ case 'modeinfo':return infoPanel(true)
+ case 'ruleinfo':return infoPanel(false)
+ case 'order':return orderGuidePanel()
+ case 'boards':return boards()
+ case 'join':return join()
+ case 'friends':return friends()
+ case 'party':return partyModal()
+ case 'accept':return accept()
+ case 'browse':return browse()
+ case 'almanac':return almanac()
+ case 'search':return searching()
+ }
+}
+
+/* ---------- render ---------- */
+function simControls(){
+ const s=[]
+ const add=(t,f)=>s.push(`<button data-s="${act(f)}">${t}</button>`)
+ const inRoom=['room','party','options'].includes(page)||(page==='home'&&after&&!Q())
+ if(inRoom&&people<4)add(`+ ${names[people]} joins`,()=>people++)
+ if(inRoom&&people>1)add('− Remove last',()=>people--)
+ if(page==='search')add('Simulate match found',()=>launch(queue.startsWith('Unranked')?'Unranked · '+[...accepted][0]:queue))
+ if(page==='result')add('Simulate match end',()=>{back();if(backTo==='search'||backTo==='joined')back()})
+ if(page!=='home')add('Home',home)
+ return s.join('')
+}
+const tips={
+ home:a=>a?T('Invite a friend or go straight to Play with Friends.','Two ways in: a lobby with friends, or a queue.'):'Find the option for playing just one friend.',
+ create:()=>'Which of these lets two friends play each other?',
+ room:a=>a?T('Try switching to Vanilla after Dave joins.','Press the empty seat to invite. Ranked legal shows while the settings match Ranked.'):'The host picks a ruleset in Lobby Options. The mode was chosen before creation.',
+ party:a=>a?'Invite people before choosing a game. Try Browse together.':'Party is for finding more players, not playing against Dave.',
+ browse:()=>'Try joining with Dave. One remaining seat won’t fit both of you.',
+ accept:()=>'Untick anything you won’t play. The demo opponent accepts your first choice.',
+ online:()=>'Almanac matches by skill without a public ladder.',
+ ranked:()=>'Five independent ladders and an Almanac preview.',casual:()=>'Four queues. Ruleset voting happens after matching in the first three.',
+ almanac:a=>a?'The featured game gets a launch window. It stays available privately afterwards.':'Today: a preview card in Ranked.',
+ deck:()=>'The game’s New Run screen.',modeinfo:()=>'Texts are the game’s own.',ruleinfo:()=>'Each row says what differs from vanilla, checked against the code.',order:()=>'Written from the mod’s code, not the in-game guide.',
+ options:a=>a?T('Lock a ruleset and hit Random.','Settings by tab. Game Mode and Ruleset cycle at the top.'):'Only the ruleset cycles. Major League is not in this picker.',
+ boards:a=>a?'The MLBa ladder is still under review.':'Five ladders.',
+ friends:()=>'Create gets a code immediately. No mode picker.',join:a=>a?'Try ABCDE.':'The demo code is ABCDE.',
+  search:()=>'Simulate a match to see what happens next.',result:()=>'End the match to go back.'
+}
+function render(){
+ actions=[]
+ for(const v of ['before','steph','qcom'])$(v).setAttribute('aria-pressed',v===variant)
+ const m=isModal(page)
+ let html=''
+ if(m){
+  const under=[...historyStack].reverse().find(p=>!isModal(p))
+  if(under)html+=`<div class="under" inert>${scene(under)}</div>`
+  html+='<div class="dim"></div>'
+ }
+ if(page!=='result'){
+  html+=Q()?`<div class="conn"><i></i>Connected${rankedTag()}</div>`:`<div class="widget"><span>Multiplayer</span><div class="name">You</div>${B('Back',()=>page==='home'?0:back(),'orange')}<small>Connected${variant==='before'?'<br><span class="g">VERIFIED</span>':''}</small></div>`
+  if(after&&!Q()&&['home','online','practice'].includes(page)&&!m)html+=`<div class="partyp"><span class="lab">PARTY</span>${names.slice(0,people).map((n,i)=>`<div class="mini ${i%2?'red':''}"><span>${n}</span><i>${suits[i]}</i></div>`).join('')}${B(people>1?'Party':'+ Invite',to('party'),'blue')}</div>`
+ }
+ const changed=page!==lastPage;lastPage=page
+ html+=`<div class="${changed?'enter':''}" style="position:absolute;inset:0;${m?'z-index:4':''}">${m?modal(page):scene(page)}</div>`
+ $('screen').className=variant
+ $('screen').innerHTML=html
+ $('bg').classList.toggle('dark',page==='result')
+ $('sim').innerHTML=simControls()
+ $('note').innerHTML='<strong>'+{before:'Original',steph:'Steph proposal',qcom:'qcom proposal'}[variant]+' · </strong>'+((tips[page]||(()=>'Use the journey menu to jump to another comparison.'))(after))
+}
+$('screen').onclick=e=>{
+ const b=e.target.closest('button[data-a]');if(!b||b.disabled)return
+ if(actions[b.dataset.a]()===false)return
+ render()
+}
+$('sim').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;actions[b.dataset.s]();render()}
+setInterval(()=>{if(page==='search'&&$('timer')){const s=Math.floor((Date.now()-searchStart)/1000);$('timer').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}},500)
+for(const v of ['before','steph','qcom'])$(v).onclick=()=>{const picked=$('journey').selectedIndex;if($('journey').selectedIndex>=12&&(v==='before'||(v==='steph'&&qOnly($('journey').selectedIndex))))$('journey').selectedIndex=0;const keep=after&&v!=='before';variant=v;after=v!=='before';keep&&picked<12?render():start()}
+$('journey').onchange=start
+$('reset').onclick=()=>{$('journey').selectedIndex=0;start()}
+start()
+</script>
+</html>
