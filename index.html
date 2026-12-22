@@ -232,6 +232,22 @@ input.code:focus{outline:none;border-color:#F19D38}
 .ord{justify-content:center}.ord .crow{grid-template-columns:262px 1fr;align-items:center;padding:6px 10px}
 .cstrip{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cstrip .cardic{width:46px;height:62px}.cardic.sq,.cstrip .cardic.sq{width:46px;height:46px}
 .cstrip .tip{left:50%;top:auto;bottom:calc(100% + 6px);transform:translateX(-50%)}
+.otop .b{font-size:22px;min-height:44px}.otop .cstrip{gap:4px;pointer-events:auto}.otop .cstrip .cardic{width:30px;height:40px}.otop .cstrip .cardic.sq{width:30px;height:30px}
+.odet{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}.odet h3{margin:0;font-size:34px}
+.vl3{display:grid;grid-template-columns:104px 1fr;gap:10px;font-size:21px;line-height:1.2;align-items:baseline}.vl3 b{font-weight:400;font-size:19px;text-transform:uppercase}
+.rsl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:20px}.rsl>span{color:#b9c4c6;min-width:96px}.vl3.solo{display:block}
+.b.rl{display:inline-flex;align-items:center;gap:6px;font-size:20px;padding:3px 10px 4px 5px;border-radius:9px;box-shadow:0 3px 0 var(--l);vertical-align:middle}.rl .chip,.rl .alm{margin:0;rotate:0deg}
+.exb{margin-top:auto;background:#182022;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}.exh{font-size:18px;color:#9aa7aa;text-transform:uppercase}
+.exb p{margin:0;font-size:19px;line-height:1.2;color:#dfe6e6}.exr{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:8px;font-size:20px}.exl{color:#E2BC5A}
+.exc{display:flex;gap:8px;align-items:flex-start}.exi{display:flex;flex-direction:column;align-items:center;gap:3px}.exi .cardic{width:52px;height:70px}.exi small{font-size:18px;height:18px;line-height:1;color:#61BA8A}
+.exi.used .cardic{opacity:.35}.exi.used small{color:#9aa7aa}.exi.hl .cardic{outline:3px solid #F19D38;outline-offset:2px;border-radius:5px}.exi.hl small{color:#F19D38}
+.exg{display:flex;gap:3px;padding:3px;border:2px dashed #5b6a6e;border-radius:8px;margin:-5px 0}.exi .tip{left:50%;top:auto;bottom:calc(100% + 6px);transform:translateX(-50%)}
+.cardic.pc{background:#f4f1e6;border-radius:5px;color:#374244;font-size:22px;line-height:1;text-align:center;padding-top:10px;box-sizing:border-box;text-shadow:none}.cardic.pc.red{color:#EC5A4B}
+.otabs .b.pt{--c:var(--pg);border:3px solid var(--pb);padding:4px 8px;font-size:22px;gap:8px;min-height:44px;box-shadow:0 4px 0 #161d1f}.otabs .b.pt.on{--c:var(--pb);border-color:#fff}
+.odesc h3.ph{display:flex;align-items:center;gap:10px;color:#fff}.ph .chip,.ph .alm{margin:0;rotate:0deg}
+.cgrid.sm{gap:12px 14px;padding:10px 0}.cgrid.sm .cardic{width:86px;height:115px}.cgrid.sm .cardic.sq{width:86px;height:86px;align-self:center}
+.crow.wide{grid-template-columns:170px 1fr;padding:5px 10px}.crow.art .cstrip .cardic{width:38px;height:51px}.crow.art.wide .cardic.sq{width:38px;height:38px}
+.bdg.Legendary{background:#b26cbb}.bdg.Voucher{background:#fd682b}
 .cgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 22px;padding:16px 0}
 .cgrid .cardic{width:142px;height:190px}.cardic:hover{z-index:5;filter:brightness(1.12)}
 .tip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);width:max-content;background:#dfe3ea;border-radius:12px;padding:4px;box-shadow:0 4px 0 #8f959e;text-align:center;line-height:1.1;pointer-events:none;color:#4F6367}
@@ -468,45 +484,208 @@ const gameText={
  'Battle Royale':'Free for all; the bottom half lose.',
  Manhunt:'Hunters team up to stop a Runner.',
  Teams:'Team vs team; best score wins.',
- Expanded:'Balanced plus more reworks and Multiplayer cards.\n\nReworks Ticket, Seltzer, Turtle Bean and Ouija.\nAdds the Multiplayer jokers and decks.',
+ Expanded:'[[Balanced]] plus more reworks and Multiplayer cards.\n\nReworks Ticket, Seltzer, Turtle Bean and Ouija.\nAdds the Multiplayer jokers and decks.',
  Vanilla:'The original Balatro experience.\n\nNo Multiplayer jokers, no balance changes.\nJust the base game as it was designed.\n\nMultiplayer features like the timer are still available\nbut can be disabled in Lobby Options.',
- Balanced:'Near-vanilla Balatro with a few balance changes.\n\nReworks Hanging Chad, Bloodstone and Glass.\nJustice is banned.\nNo Multiplayer-original cards.',
- Smallworld:'It\'s a small world after all.\n\n75% of jokers, consumables, vouchers, and tags\nare randomly banned each game.\n\nBanned items get replaced with what\'s available.\nDuplicates allowed.',
- 'Major League':'Official Major League Balatro ruleset.\n\nVanilla cards with competitive settings:\n- 180+60 second timer, but it is hidden above 180\n- No Enemy Locations\n- The Order disabled except for Vouchers, Bloodstone, and The Idol\n- Attrition gamemode',
- Almanac:'Expanded, but your deck keeps growing\nand the rules keep getting worse.\n\nDraft the Stake before the run.\nAdd a Deck\'s effects to yours\nat Antes 2, 3, 5 and 7.\n\nFrom Ante 3, you each choose a\nBoss Blind effect before every PvP Blind.\nBoth apply to both players.',
+ Balanced:'Near-[[Vanilla]] Balatro with a few balance changes.\n\nReworks Hanging Chad, Bloodstone and Glass.\nJustice is banned.\nNo Multiplayer-original cards.',
+ Smallworld:'It\'s a small world after all.\n\n[[Expanded]] cards, but\n75% of jokers, consumables, vouchers, and tags\nare randomly banned each game.\n\nBanned items get replaced with what\'s available.\nDuplicates allowed.',
+ 'Major League':'Official Major League Balatro ruleset.\n\n[[Vanilla]] cards with competitive settings:\n- 180+60 second timer, but it is hidden above 180\n- No Enemy Locations\n- The Order disabled except for Vouchers, Bloodstone, and The Idol\n- Attrition gamemode',
+ Almanac:'[[Expanded]], but your deck keeps growing\nand the rules keep getting worse.\n\nDraft the Stake before the run.\nAdd a Deck\'s effects to yours\nat Antes 2, 3, 5 and 7.\n\nFrom Ante 3, you each choose a\nBoss Blind effect before every PvP Blind.\nBoth apply to both players.',
  Weekly:'A special ruleset that changes weekly or bi-weekly.\nCurrently: Bing Bong.'
 }
-const orderGuide=[["The idea", [["One queue per game", "Vanilla rerolls its random lists every ante. With The Order, each list is <span class=\"bl\">one queue for the whole game</span>, and both players on the same seed read the same queues. What you see depends on how far down each queue you are, not on which ante you are in."], ["Different seed", "The seed is changed internally, so an Order game on seed X is not the vanilla run of seed X."], ["Per ruleset", "<span class=\"gr\">On</span> by default in Expanded, Balanced, Smallworld and Almanac, and the host can turn it off. Ranked and Ranked legal lobbies need it on.<br><span class=\"mu\">Locked off</span> in Vanilla.<br><span class=\"g\">Partial</span> in Major League: off, except the Voucher queue and The Idol."]]], ["Shop", [["Slot type", "Whether a slot is a Joker, Tarot, Planet or playing card comes from one <span class=\"bl\">game-long queue</span>. The Nth shop slot of the game is the same type for both players."], ["Jokers", "One queue each for <span class=\"bl\">Common</span>, <span class=\"bl\">Uncommon</span> and <span class=\"bl\">Rare</span>, shared by the shop, Buffoon Packs, tags and every card that creates a Joker. If you already own the next Joker, that slot is skipped; nothing is rerolled on the side."], ["Editions, stickers", "The Nth Joker of a rarity has the same edition for both players. On higher stakes, stickered Jokers come from their own queue, so a sticker roll does not use up the next clean Joker."], ["Tarots, Planets", "Shop Tarots, Planets and Spectrals each have one queue, shared with every card that creates one <span class=\"bl\">outside a pack</span>."], ["Booster Packs", "Which packs are offered is one game-long list. Skipping a shop moves you one step later in it; nothing is lost.", ["Arcana Pack", "Celestial Pack", "Spectral Pack", "Buffoon Pack", "Standard Pack"]], ["Rerolls", "No special rule. A reroll simply takes the next entries of the same queues, for you only."]]], ["Vouchers", [["Voucher queue", "One <span class=\"bl\">game-long Voucher queue</span>. Each voucher and its upgrade count as one entry, so the queue keeps its shape as you buy.", ["Overstock", "Overstock Plus"]], ["Voucher Tag", "Takes the next Voucher from the same queue, exactly as seeing another ante would.", ["Voucher Tag"]], ["Major League", "This part stays on in Major League even though The Order is off there."]]], ["Skip Tags", [["Tags offered", "<span class=\"o\">Not changed.</span> Which tags you are offered is still rolled per ante, as in vanilla."], ["Uncommon, Rare Tag", "Take the next Joker from the <span class=\"bl\">Uncommon</span> / <span class=\"bl\">Rare</span> queue the shop uses, so your later shops stop lining up with your nemesis's.", ["Uncommon Tag", "Rare Tag"]], ["Top-up Tag", "Takes the next Jokers from the <span class=\"bl\">Common</span> queue.", ["Top-up Tag"]]]], ["Packs", [["Arcana, Celestial, Spectral", "Each has its own game-long <span class=\"bl\">pack queue</span>, separate from the shop's. Opening a pack does not move the shop.", ["Arcana Pack", "Celestial Pack", "Spectral Pack"]], ["Buffoon Pack", "Uses the same rarity roll and the same Joker queues as the shop.", ["Buffoon Pack"]], ["Standard Pack", "Cards, enhancements, editions and seals each come from a game-long queue, separate from shop playing cards (Magic Trick).", ["Standard Pack"]]]], ["Card creators", [["Tarot makers", "All of these take from the <span class=\"bl\">shop Tarot queue</span>.", ["Purple Seal", "8 Ball", "Hallucination", "Superposition", "Vagabond", "Cartomancer", "The Emperor"]], ["Planet, Spectral makers", "Blue Seal and High Priestess take from the shop Planet queue. Seance and Sixth Sense take from the shop Spectral queue.", ["Blue Seal", "The High Priestess", "Seance", "Sixth Sense"]], ["Riff-Raff, Wraith, Soul", "Riff-Raff takes from the <span class=\"bl\">Common</span> queue, Wraith from the <span class=\"bl\">Rare</span> queue, The Soul from a Legendary queue.", ["Riff-Raff", "Wraith", "The Soul"]], ["Judgement", "Rolls its rarity on the shop's rarity queue and takes from the Joker queues. Its Joker never has a sticker. From Black Stake it uses its own rarity queue.", ["Judgement"]], ["Hallucination", "Its trigger chance is one game-long queue. Other chance Jokers (8 Ball, Business Card, Gros Michel, Space Joker, Cavendish) are plain vanilla.", ["Hallucination"]]]], ["Picks and draws", [["Pick one of yours", "When an effect picks one of your Jokers or cards, the pick follows <span class=\"bl\">what the card is</span>, not where it sits. Same Jokers or cards, same target. Covers Invisible Joker, Madness, Ankh, Crimson Heart, Cerulean Bell and Castle.", ["Invisible Joker", "Madness", "Ankh", "Crimson Heart", "Cerulean Bell", "Castle"]], ["The Idol", "Still weighted by how many copies you hold, but the same deck gives both players the same card. Also on in Major League.", ["The Idol"]], ["Mail-In Rebate", "Rank is weighted by how many you hold; the same deck gives the same rank.", ["Mail-In Rebate"]], ["Deck draws", "The shuffle is set per blind and follows each card's suit and rank, not its position. Identical decks draw identically, and one different card only moves that card."], ["Boss Blinds", "The boss depends on the ante only, not on which bosses you have already seen."], ["Seals", "Seal rolls are game-long queues. A guaranteed seal (Certificate) no longer uses up a roll.", ["Certificate"]]]], ["Not The Order", [["Golden Ticket", "Its change (Uncommon, $6, no Gold card needed) is the <span class=\"o\">Expanded</span> ruleset's, with or without The Order.", ["Golden Ticket"]], ["Glass, Hanging Chad", "X1.5 Glass and the Hanging Chad change belong to the <span class=\"o\">Balanced</span> card set. So does the Justice ban.", ["Glass Card", "Hanging Chad"]], ["Bloodstone", "Its fixed PvP Blind pattern is a ruleset change and works with The Order off.", ["Bloodstone"]], ["To Do List, Orbital", "Their same-hand fix applies in <span class=\"o\">any lobby</span>.", ["To Do List", "Orbital Tag"]], ["Decks", "No deck is changed by The Order. The Multiplayer decks can be picked in any ruleset."]]]]
 const cardLists={"Expanded": [[["Pizza", "At the end of the next <span class=\"ca\">PvP Blind</span>,<br>consume this Joker and grant<br><span class=\"cr\">+2</span> discards to you and<br><span class=\"cr\">+1</span> discards to your <span class=\"xp\">Nemesis</span> for the ante", "Common"], ["Penny Pincher", "At end of round, earn <span class=\"cm\">$1</span> for<br>every <span class=\"cm\">$3</span> your <span class=\"xp\">Nemesis</span> spent<br>in corresponding shop <span class=\"ca\">last ante</span><br><span class=\"ci\">(Only appears after your</span><br><span class=\"ci\">first PvP Blind)</span>", "Common"], ["Pacifist", "<span class=\"xm\">X10</span> Mult while<br>not in a <span class=\"ca\">PvP Blind</span>", "Common"], ["Let's Go Gambling", "<span class=\"cg\">1 in 4</span> chance for<br><span class=\"xm\">X4</span> Mult and <span class=\"cm\">$10</span>,<br>rolled separately in <span class=\"ca\">PvP Blind</span><br><span class=\"cg\">1 in 4</span> chance to give<br>your <span class=\"xp\">Nemesis</span> <span class=\"cm\">$10</span> in <span class=\"ca\">PvP Blind</span>", "Uncommon"], ["Taxes", "Gains <span class=\"cr\">+4</span> Mult for every card your<br><span class=\"xp\">Nemesis</span> <span class=\"ca\">sold</span> since last <span class=\"ca\">PvP Blind</span>,<br>updates when <span class=\"ca\">PvP Blind</span> is selected<br><span class=\"ci\">(Currently </span><span class=\"cr\">+0</span><span class=\"ci\"> Mult)</span>", "Common"], ["Skip-Off", "<span class=\"cb\">+1</span> Hands and <span class=\"cr\">+1</span> Discards<br>per additional <span class=\"ca\">Blind</span> skipped<br>compared to your <span class=\"xp\">Nemesis</span>", "Uncommon"], ["Asteroid", "Remove 1 level from<br>your <span class=\"xp\">Nemesis'</span><br>highest level <span class=\"cl\">poker hand</span><br>at start of <span class=\"ca\">PvP Blind</span>", "Planet"]], [["Justice", "Never appears", "Tarot"]], [["Hanging Chad", "Retriggers the <span class=\"o\">first and second</span> scoring cards <span class=\"o\">once</span> each <span class=\"mu\">(vanilla: first card twice)</span>"], ["Bloodstone", "Same odds and Mult. In a <span class=\"o\">PvP Blind</span> its hit / miss pattern is fixed for that blind and repeats every hand, the same for both players"], ["Glass Card", "<span class=\"r\">X1.5</span> Mult <span class=\"mu\">(vanilla: X2)</span>. Still 1 in 4 to break"], ["Golden Ticket", "<span class=\"o\">Uncommon</span> <span class=\"mu\">(vanilla: Common)</span>, costs <span class=\"g\">$6</span> <span class=\"mu\">(vanilla: $5)</span>, and can appear with <span class=\"o\">no Gold card</span> in your deck. Effect unchanged"], ["Seltzer", "Lasts <span class=\"o\">8</span> hands <span class=\"mu\">(vanilla: 10)</span>"], ["Turtle Bean", "<span class=\"o\">+4</span> hand size <span class=\"mu\">(vanilla: +5)</span>"], ["Ouija", "Destroys <span class=\"o\">3</span> random cards in hand and converts the rest to one rank, with no hand size loss <span class=\"mu\">(vanilla: converts all, -1 hand size)</span>. Needs 3+ cards in hand"]]], "Smallworld": [[["Pizza", "At the end of the next <span class=\"ca\">PvP Blind</span>,<br>consume this Joker and grant<br><span class=\"cr\">+2</span> discards to you and<br><span class=\"cr\">+1</span> discards to your <span class=\"xp\">Nemesis</span> for the ante", "Common"], ["Penny Pincher", "At end of round, earn <span class=\"cm\">$1</span> for<br>every <span class=\"cm\">$3</span> your <span class=\"xp\">Nemesis</span> spent<br>in corresponding shop <span class=\"ca\">last ante</span><br><span class=\"ci\">(Only appears after your</span><br><span class=\"ci\">first PvP Blind)</span>", "Common"], ["Pacifist", "<span class=\"xm\">X10</span> Mult while<br>not in a <span class=\"ca\">PvP Blind</span>", "Common"], ["Let's Go Gambling", "<span class=\"cg\">1 in 4</span> chance for<br><span class=\"xm\">X4</span> Mult and <span class=\"cm\">$10</span>,<br>rolled separately in <span class=\"ca\">PvP Blind</span><br><span class=\"cg\">1 in 4</span> chance to give<br>your <span class=\"xp\">Nemesis</span> <span class=\"cm\">$10</span> in <span class=\"ca\">PvP Blind</span>", "Uncommon"], ["Taxes", "Gains <span class=\"cr\">+4</span> Mult for every card your<br><span class=\"xp\">Nemesis</span> <span class=\"ca\">sold</span> since last <span class=\"ca\">PvP Blind</span>,<br>updates when <span class=\"ca\">PvP Blind</span> is selected<br><span class=\"ci\">(Currently </span><span class=\"cr\">+0</span><span class=\"ci\"> Mult)</span>", "Common"], ["Skip-Off", "<span class=\"cb\">+1</span> Hands and <span class=\"cr\">+1</span> Discards<br>per additional <span class=\"ca\">Blind</span> skipped<br>compared to your <span class=\"xp\">Nemesis</span>", "Uncommon"], ["Asteroid", "Remove 1 level from<br>your <span class=\"xp\">Nemesis'</span><br>highest level <span class=\"cl\">poker hand</span><br>at start of <span class=\"ca\">PvP Blind</span>", "Planet"]], [["Justice", "Never appears", "Tarot"], ["75% of the rest", "Jokers, consumables, vouchers and tags are banned at random each game"]], [["Hanging Chad", "Retriggers the <span class=\"o\">first and second</span> scoring cards <span class=\"o\">once</span> each <span class=\"mu\">(vanilla: first card twice)</span>"], ["Bloodstone", "Same odds and Mult. In a <span class=\"o\">PvP Blind</span> its hit / miss pattern is fixed for that blind and repeats every hand, the same for both players"], ["Glass Card", "<span class=\"r\">X1.5</span> Mult <span class=\"mu\">(vanilla: X2)</span>. Still 1 in 4 to break"], ["Golden Ticket", "<span class=\"o\">Uncommon</span> <span class=\"mu\">(vanilla: Common)</span>, costs <span class=\"g\">$6</span> <span class=\"mu\">(vanilla: $5)</span>, and can appear with <span class=\"o\">no Gold card</span> in your deck. Effect unchanged"], ["Seltzer", "Lasts <span class=\"o\">8</span> hands <span class=\"mu\">(vanilla: 10)</span>"], ["Turtle Bean", "<span class=\"o\">+4</span> hand size <span class=\"mu\">(vanilla: +5)</span>"], ["Ouija", "Destroys <span class=\"o\">3</span> random cards in hand and converts the rest to one rank, with no hand size loss <span class=\"mu\">(vanilla: converts all, -1 hand size)</span>. Needs 3+ cards in hand"], ["Showman", "Its effect is always on: duplicates can appear"]]], "Almanac": [[["Pizza", "At the end of the next <span class=\"ca\">PvP Blind</span>,<br>consume this Joker and grant<br><span class=\"cr\">+2</span> discards to you and<br><span class=\"cr\">+1</span> discards to your <span class=\"xp\">Nemesis</span> for the ante", "Common"], ["Penny Pincher", "At end of round, earn <span class=\"cm\">$1</span> for<br>every <span class=\"cm\">$3</span> your <span class=\"xp\">Nemesis</span> spent<br>in corresponding shop <span class=\"ca\">last ante</span><br><span class=\"ci\">(Only appears after your</span><br><span class=\"ci\">first PvP Blind)</span>", "Common"], ["Pacifist", "<span class=\"xm\">X10</span> Mult while<br>not in a <span class=\"ca\">PvP Blind</span>", "Common"], ["Let's Go Gambling", "<span class=\"cg\">1 in 4</span> chance for<br><span class=\"xm\">X4</span> Mult and <span class=\"cm\">$10</span>,<br>rolled separately in <span class=\"ca\">PvP Blind</span><br><span class=\"cg\">1 in 4</span> chance to give<br>your <span class=\"xp\">Nemesis</span> <span class=\"cm\">$10</span> in <span class=\"ca\">PvP Blind</span>", "Uncommon"], ["Taxes", "Gains <span class=\"cr\">+4</span> Mult for every card your<br><span class=\"xp\">Nemesis</span> <span class=\"ca\">sold</span> since last <span class=\"ca\">PvP Blind</span>,<br>updates when <span class=\"ca\">PvP Blind</span> is selected<br><span class=\"ci\">(Currently </span><span class=\"cr\">+0</span><span class=\"ci\"> Mult)</span>", "Common"], ["Skip-Off", "<span class=\"cb\">+1</span> Hands and <span class=\"cr\">+1</span> Discards<br>per additional <span class=\"ca\">Blind</span> skipped<br>compared to your <span class=\"xp\">Nemesis</span>", "Uncommon"], ["Asteroid", "Remove 1 level from<br>your <span class=\"xp\">Nemesis'</span><br>highest level <span class=\"cl\">poker hand</span><br>at start of <span class=\"ca\">PvP Blind</span>", "Planet"]], [["Justice", "Never appears", "Tarot"]], [["Hanging Chad", "Retriggers the <span class=\"o\">first and second</span> scoring cards <span class=\"o\">once</span> each <span class=\"mu\">(vanilla: first card twice)</span>"], ["Bloodstone", "Same odds and Mult. In a <span class=\"o\">PvP Blind</span> its hit / miss pattern is fixed for that blind and repeats every hand, the same for both players"], ["Glass Card", "<span class=\"r\">X1.5</span> Mult <span class=\"mu\">(vanilla: X2)</span>. Still 1 in 4 to break"], ["Golden Ticket", "<span class=\"o\">Uncommon</span> <span class=\"mu\">(vanilla: Common)</span>, costs <span class=\"g\">$6</span> <span class=\"mu\">(vanilla: $5)</span>, and can appear with <span class=\"o\">no Gold card</span> in your deck. Effect unchanged"], ["Seltzer", "Lasts <span class=\"o\">8</span> hands <span class=\"mu\">(vanilla: 10)</span>"], ["Turtle Bean", "<span class=\"o\">+4</span> hand size <span class=\"mu\">(vanilla: +5)</span>"], ["Ouija", "Destroys <span class=\"o\">3</span> random cards in hand and converts the rest to one rank, with no hand size loss <span class=\"mu\">(vanilla: converts all, -1 hand size)</span>. Needs 3+ cards in hand"]]], "Balanced": [[], [["Justice", "Never appears", "Tarot"]], [["Hanging Chad", "Retriggers the <span class=\"o\">first and second</span> scoring cards <span class=\"o\">once</span> each <span class=\"mu\">(vanilla: first card twice)</span>"], ["Bloodstone", "Same odds and Mult. In a <span class=\"o\">PvP Blind</span> its hit / miss pattern is fixed for that blind and repeats every hand, the same for both players"], ["Glass Card", "<span class=\"r\">X1.5</span> Mult <span class=\"mu\">(vanilla: X2)</span>. Still 1 in 4 to break"]]], "Major League": [[], [], [["Bloodstone", "Same odds and Mult. In a <span class=\"o\">PvP Blind</span> its hit / miss pattern is fixed for that blind and repeats every hand, the same for both players"], ["Comeback money", "$4 x total lives lost so far, paid at cash out after each life loss"], ["Opponent", "Their location is hidden, and so is the timer above 180s"]]], "Vanilla": [[], [], []]}
-const everyGame=[["Banned Jokers", "Mr. Bones, Luchador, Matador, Chicot"], ["Banned Vouchers", "Hieroglyph, Petroglyph, Director's Cut, Retcon <span class=\"mu\">(the first two return in Manhunt)</span>"], ["Banned Tag, Bosses", "Boss Tag. The Wall, Violet Vessel"], ["To Do List", "Same card and payout. Its hand is picked from a fixed list, so both players on a seed get the <span class=\"o\">same hand</span>, on Mac and Windows alike. Applies in any lobby, with or without The Order"], ["Orbital Tag", "The hand it levels is picked the same way"], ["PvP Blind", "Replaces the Boss Blind from the PvP start ante. Pays <span class=\"g\">$5</span> even if you lose it, and gives no $1 per unused hand"], ["Lives", "Failing a blind costs a life, not the run. There is no win at Ante 8"], ["Multiplayer decks", "Orange, Violet, Indigo, White, Oracle, Gradient, Heidelberg, Echo and Cocktail can be picked in <span class=\"o\">any ruleset</span>. A ruleset only changes which decks a Deck Draft can offer: Orange and Violet join it in Expanded"], ["Opponent's Jokers", "Shown on your board but cannot be sold, copied by Ankh or Invisible Joker, or counted by Baseball Card"]]
+const everyGame=[
+ ['Cards',[['Mr. Bones','Never appears','Uncommon'],['Luchador','Never appears','Uncommon'],['Matador','Never appears','Uncommon'],['Chicot','Never appears','Legendary'],['Hieroglyph','Never appears <span class="ci">(returns in Manhunt)</span>','Voucher'],['Petroglyph','Never appears <span class="ci">(returns in Manhunt)</span>','Voucher'],["Director's Cut",'Never appears','Voucher'],['Retcon','Never appears','Voucher'],['Boss Tag','Never appears'],['The Wall','Never appears'],['Violet Vessel','Never appears']],
+  [[['To Do List','Orbital Tag'],'Unchanged cards, but the poker hand they pick comes from a fixed list: both players on a seed get the <span class="o">same hand</span>, on Mac and Windows alike.'],
+   ['Why banned','<span class="mu">Likely reason, not stated in the code:</span> a PvP Blind has no ability to disable and cannot be rerolled, and lives replace game over. The Wall and Violet Vessel only make a blind bigger, which means nothing against a Nemesis\' score.']]],
+ ['PvP Blind',[],[
+   ['Replaces the Boss','From Ante <span class="o">2</span> the Boss Blind is a PvP Blind against your Nemesis. The ante is a lobby option.'],
+   ['Winning','Higher score wins and the loser drops a life. A <span class="o">tie</span> costs nobody a life.'],
+   ['Ends early','It ends as soon as the trailing player has no hands left, so the leader may not need every hand.'],
+   ['Hidden score','Your Nemesis\' score shows <span class="o">???</span> until you play your first hand. Their hands left are always visible.'],
+   ['No target, no skip','There is no score to reach and no skip tag. It has no boss ability and cannot be disabled or rerolled.'],
+   ['Payout','Pays <span class="g">$5</span> win or lose. Unused hands pay nothing in a PvP Blind.']]],
+ ['Lives, money',[],[
+   ['Lives','You start with <span class="o">4</span> lives <span class="mu">(lobby option)</span>. The match runs until someone is out; there is no win at Ante 8.'],
+   ['Failing a blind','Failing a Small, Big or Boss Blind costs a life and you move on. No retry, and the blind still pays its reward.'],
+   ['Comeback money','Losing a life adds <span class="g">$4</span> to your next cash out, <span class="g">$2</span> from Purple Stake up <span class="mu">(lobby option, on by default)</span>.'],
+   ['Last life','If your last life goes on a normal blind, your Nemesis must still face that blind. If it takes their last life too, the match is a draw.']]],
+ ['Flow',[],[
+   ['Same seed','Both players share one seed <span class="mu">(lobby option)</span>.'],
+   ['Your own pace','Small and Big Blinds are played and skipped at your own pace. Only the PvP Blind needs both players Ready, then a 3 second countdown.'],
+   ['The clock','Once you are Ready for the PvP Blind you can start your Nemesis\' clock: <span class="o">150s</span>. At 0 they lose a life and it restarts.'],
+   ['Skips and the clock','Each blind you skipped more than your Nemesis adds 60s to their clock. They take it back by matching the skip.'],
+   ['While Ready','You cannot open packs while Ready.'],
+   ['Votes','A unanimous vote can change the seed in the first 5 minutes, or call a draw.'],
+   ['Unlocks','Everything is unlocked for the match. Your own save is untouched.']]]]
 let infoTab=0,orderPage=0
-const cardArt={Pizza:'j_pizza','Penny Pincher':'j_penny_pincher',Pacifist:'j_pacifist',"Let's Go Gambling":'j_lets_go_gambling',Taxes:'j_taxes','Skip-Off':'j_skip_off',Asteroid:'c_asteroid',Justice:'justice','Hanging Chad':'hanging_chad',Bloodstone:'bloodstone','Glass Card':'glass','Golden Ticket':'ticket',Seltzer:'seltzer','Turtle Bean':'turtle_bean',Ouija:'c_ouija_2',Showman:'showman','Purple Seal':'seal_purple','Blue Seal':'seal_blue','8 Ball':'8_ball',Hallucination:'hallucination',Superposition:'superposition',Vagabond:'vagabond',Cartomancer:'cartomancer','The Emperor':'emperor','The High Priestess':'high_priestess',Seance:'seance','Sixth Sense':'sixth_sense','Riff-Raff':'riff_raff',Wraith:'wraith','The Soul':'soul',Judgement:'judgement','Invisible Joker':'invisible',Madness:'madness',Ankh:'ankh','Crimson Heart':'bl_heart','Cerulean Bell':'bl_bell',Castle:'castle','The Idol':'idol','Mail-In Rebate':'mail',Certificate:'certificate','To Do List':'todo_list','Orbital Tag':'tag_orbital','Uncommon Tag':'tag_uncommon','Rare Tag':'tag_rare','Top-up Tag':'tag_top_up','Voucher Tag':'tag_voucher','Arcana Pack':'p_arcana','Celestial Pack':'p_celestial','Spectral Pack':'p_spectral','Buffoon Pack':'p_buffoon','Standard Pack':'p_standard',Overstock:'v_overstock','Overstock Plus':'v_overstock_plus'}
-const cardIcon=(n,t,bd)=>`<i class="cardic${/^(tag|bl)_/.test(cardArt[n])?' sq':''}" style="background-image:url(cards/${cardArt[n]}.png)${cardArt[n].startsWith('seal_')?',url(cards/card_base.png)':''}"><span class="tip"><span class="tin"><b>${n}</b>${t?`<span class="dsc">${t}</span>`:''}${bd?`<span class="bdg ${bd}">${bd}</span>`:''}</span></span></i>`
+const cardArt={Pizza:'j_pizza','Penny Pincher':'j_penny_pincher',Pacifist:'j_pacifist',"Let's Go Gambling":'j_lets_go_gambling',Taxes:'j_taxes','Skip-Off':'j_skip_off',Asteroid:'c_asteroid',Justice:'justice','Hanging Chad':'hanging_chad',Bloodstone:'bloodstone','Glass Card':'glass','Golden Ticket':'ticket',Seltzer:'seltzer','Turtle Bean':'turtle_bean',Ouija:'c_ouija_2',Showman:'showman','Purple Seal':'seal_purple','Blue Seal':'seal_blue','8 Ball':'8_ball',Hallucination:'hallucination',Superposition:'superposition',Vagabond:'vagabond',Cartomancer:'cartomancer','The Emperor':'emperor','The High Priestess':'high_priestess',Seance:'seance','Sixth Sense':'sixth_sense','Riff-Raff':'riff_raff',Wraith:'wraith','The Soul':'soul',Judgement:'judgement','Invisible Joker':'invisible',Madness:'madness',Ankh:'ankh','Crimson Heart':'bl_heart','Cerulean Bell':'bl_bell',Castle:'castle','The Idol':'idol','Mail-In Rebate':'mail',Certificate:'certificate','To Do List':'todo_list','Orbital Tag':'tag_orbital','Uncommon Tag':'tag_uncommon','Rare Tag':'tag_rare','Top-up Tag':'tag_top_up','Voucher Tag':'tag_voucher','Arcana Pack':'p_arcana','Celestial Pack':'p_celestial','Spectral Pack':'p_spectral','Buffoon Pack':'p_buffoon','Standard Pack':'p_standard',Overstock:'v_overstock','Overstock Plus':'v_overstock_plus','Clearance Sale':'v_clearance_sale',Liquidation:'v_liquidation','Mr. Bones':'mr_bones',Luchador:'luchador',Matador:'matador',Chicot:'chicot',Hieroglyph:'v_hieroglyph',Petroglyph:'v_petroglyph',"Director's Cut":'v_directors_cut',Retcon:'v_retcon','Boss Tag':'tag_boss','The Wall':'bl_wall','Violet Vessel':'bl_vessel'}
+const cardIcon=(n,t,bd)=>`<i class="cardic${/^(tag|bl)_/.test(cardArt[n])?' sq':''}" style="background-image:${cardArt[n]==='chicot'?'url(cards/soul_chicot.png),':''}url(cards/${cardArt[n]}.png)${cardArt[n].startsWith('seal_')?',url(cards/card_base.png)':''}"><span class="tip"><span class="tin"><b>${n}</b>${t?`<span class="dsc">${t}</span>`:''}${bd?`<span class="bdg ${bd}">${bd}</span>`:''}</span></span></i>`
 const ruleInfo=k=>()=>{go('ruleinfo');infoSel=k}
 function infoPanel(isMode){
  const inLobby=historyStack.includes('room')||viewing(),ro=viewing()||!inLobby,list=isMode?modes.filter(m=>m!=='Teams'):[...rules,'Weekly','Every game'],cur=!inLobby?null:isMode?mode:weekly?'Weekly':rule
  if(!list.includes(infoSel))infoSel=cur||list[0]
  const name=k=>k==='Weekly'?'Bing Bong':k,blocked=!isMode&&infoSel==='Almanac'&&people>2
  const pick=()=>{if(isMode)mode=infoSel;else if(infoSel==='Weekly'){selectRule('Expanded');weekly=true}else selectRule(infoSel);back()}
- const side=`<div class="otabs">${list.map(k=>(k==='Every game'?'<hr>':'')+B(name(k)+(k===cur?'<span class="gr inuse">IN USE</span>':''),()=>infoSel=k,k===infoSel?'on':'')).join('')}</div>`
+ const paint=k=>pal[k==='Weekly'?'Weekly':k]||['#2b373a','#5b6a6e'],icon=(k,z)=>k==='Almanac'?alm(z*.72):chips[k]!=null?chip(k,z):''
+ const side=`<div class="otabs">${list.map(k=>(k==='Every game'?'<hr>':'')+B(`${icon(k,30)}<span>${name(k)}</span>${k===cur?'<span class="gr inuse">IN USE</span>':''}`,()=>infoSel=k,`ft pt${k===infoSel?' on':''}" style="--pg:${paint(k)[0]};--pb:${paint(k)[1]}`)).join('')}</div>`
+ const links=t=>t.replace(/\[\[(.+?)\]\]/g,(_,k)=>ruleLink(k)),tint=`style="background:${paint(infoSel)[0]};border:3px solid ${paint(infoSel)[1]}"`
  const foot=`${ro?'':`<div class="row">${B(blocked?'2 PLAYERS ONLY':infoSel===cur?'SELECTED':'SELECT',pick,'blue" style="font-size:30px;padding:10px;min-width:340px'+(infoSel==='Every game'?';visibility:hidden':''),blocked||infoSel===cur)}</div>`}${B('Back',back,'orange back')}</div>`
- if(isMode)return `<div class="modal" style="width:860px"><h1>GAME MODE</h1><div class="ob" style="grid-template-columns:200px 1fr;height:250px">${side}
-  <div class="inset odesc"><h3 class="o">${infoSel}</h3><p style="white-space:pre-line;font-size:24px">${gameText[infoSel]}</p></div></div>${foot}`
- const lists=cardLists[infoSel],all=infoSel==='Every game',labels=['Added','Banned','Changed'],rows=all?everyGame:lists?lists[infoTab]:[],ord=orderOf(infoSel==='Weekly'?'Expanded':infoSel)
- const empty=infoSel==='Weekly'?'Changes with each weekly ruleset.':`Nothing ${labels[infoTab].toLowerCase()} compared with vanilla Balatro.`
- return `<div class="modal" style="width:1240px;gap:10px;padding-top:14px"><h1>RULESET</h1><div class="ob" style="grid-template-columns:190px 1fr 270px;height:536px">${side}
-  <div class="inset olist">${all?'<div class="crow none" style="padding:9px">In every PvP game, whatever the ruleset or The Order setting</div>':''}<div class="seg" style="align-self:center;background:none;padding:0${all?';display:none':''}">${labels.map((l,n)=>B(`${l}${lists?' · '+lists[n].length:''}`,()=>infoTab=n,n===infoTab?'red':'off')).join('')}</div>
-   ${!rows.length?`<div class="crow none">${empty}</div>`:all||infoTab===2?rows.map(([n,t])=>`<div class="crow${cardArt[n]?' art':''}">${cardArt[n]?cardIcon(n):`<b>${n}</b>`}<span>${t}</span></div>`).join('')
-    :`<div class="cgrid">${rows.filter(r=>cardArt[r[0]]).map(([n,t,bd])=>cardIcon(n,t,bd)).join('')}</div>${rows.filter(r=>!cardArt[r[0]]).map(([n,t])=>`<div class="crow"><b>${n}</b><span>${t}</span></div>`).join('')}`}</div>
-  <div class="inset odesc"><h3 style="color:${(pal[infoSel]||pal.Expanded)[1]}">${name(infoSel)}</h3><p style="white-space:pre-line">${all?'These changes come with multiplayer itself. No ruleset turns them off.':gameText[infoSel]}</p>
+ if(isMode)return `<div class="modal" style="width:860px"><h1>GAME MODE</h1><div class="ob" style="grid-template-columns:250px 1fr;height:250px">${side}
+  <div class="inset odesc" ${tint}><h3 class="ph">${icon(infoSel,56)}${infoSel}</h3><p style="white-space:pre-line;font-size:24px">${gameText[infoSel]}</p></div></div>${foot}`
+ const all=infoSel==='Every game',eg=everyGame[Math.min(infoTab,everyGame.length-1)],lists=cardLists[infoSel],labels=all?everyGame.map(e=>e[0]):['Added','Banned','Changed'],tab=Math.min(infoTab,labels.length-1),ord=orderOf(infoSel==='Weekly'?'Expanded':infoSel)
+ const rows=all?eg[2]:lists?lists[tab]:[],grid=all?eg[1]:tab<2?rows.filter(r=>cardArt[r[0]]):[],text=all?rows:tab<2?rows.filter(r=>!cardArt[r[0]]):rows
+ const empty=infoSel==='Weekly'?'Changes with each weekly ruleset.':`Nothing ${labels[tab].toLowerCase()} compared with vanilla Balatro.`
+ const head=n=>Array.isArray(n)?`<div class="cstrip">${n.map(c=>cardIcon(c)).join('')}</div>`:cardArt[n]?cardIcon(n):`<b>${n}</b>`
+ return `<div class="modal" style="width:1240px;gap:10px;padding-top:14px"><h1>RULESET</h1><div class="ob" style="grid-template-columns:200px 1fr 290px;height:536px">${side}
+  <div class="inset olist"><div class="seg" style="align-self:center;background:none;padding:0">${labels.map((l,n)=>B(`${l}${!all&&lists?' · '+lists[n].length:''}`,()=>infoTab=n,n===tab?'red':'off')).join('')}</div>
+   ${grid.length?`<div class="cgrid${all?' sm':''}">${grid.map(([n,t,bd])=>cardIcon(n,t,bd)).join('')}</div>`:''}
+   ${text.map(([n,t])=>`<div class="crow${Array.isArray(n)||cardArt[n]?' art':''}${all?' wide':''}">${head(n)}<span>${t}</span></div>`).join('')}${grid.length||text.length?'':`<div class="crow none">${empty}</div>`}</div>
+  <div class="inset odesc" ${tint}><h3 class="ph">${icon(infoSel,56)}${name(infoSel)}</h3><p style="white-space:pre-line">${all?'These rules come with multiplayer itself, whatever the ruleset. Some are lobby options with a default.':links(gameText[infoSel])+'\n\nPlus the rules of '+ruleLink('Every game')}</p>
    <div class="ordbox"${all?' style="visibility:hidden"':''}><span>The Order <b class="${orderCls(ord)}">${ord}</b></span>${B('WHAT IS THE ORDER?',to('order'),'slate')}</div></div></div>${foot}`
 }
+const CQ=['8 Ball','Riff-Raff','Hallucination','Mail-In Rebate','Superposition','To Do List']
+const UQ=['Madness','Seance','Castle','Cartomancer','The Idol']
+const TQ=['The High Priestess','Judgement','The Emperor','Justice']
+const orderGuide=[
+ ['The idea',[
+  {t:'One queue per game',
+   v:'Most random lists are rolled fresh each ante: every ante has its own Jokers, Vouchers and packs.',
+   o:'Each of those lists is <span class="bl">one queue for the whole game</span>. Both players on the same seed read the same queues.',
+   y:'What you see depends on how far down a queue you are, not on which ante you are in.',
+   ex:[{l:'Common Joker queue',c:CQ,you:3,nem:5}],cap:'You have been offered three Common Jokers, your Nemesis five. Their 4th and 5th are the next two you will see.'},
+  {t:'Staying in step',
+   y:'Two players only stop matching when one of them takes something from a queue that the other does not: a reroll, a pack, a tag, a card that creates a card.',
+   ex:[{l:'You',c:CQ.slice(0,5),you:2},{l:'Nemesis',c:CQ.slice(0,5),nem:4}],cap:'Your Nemesis rerolled once. Same queue, but they are two Jokers further along.'},
+  {t:'Different seed',
+   y:'The seed is changed internally, so an Order game on seed X is <span class="o">not</span> the vanilla run of seed X.'},
+  {t:'Per ruleset',
+   y:'<span class="gr">On</span> by default; the host can turn it off. Ranked and Ranked legal lobbies need it on. Major League keeps only the Voucher queue and The Idol.',
+   rs:[['On',['Expanded','Balanced','Smallworld','Almanac']],['Locked off',['Vanilla']],['Partial',['Major League']]]}]],
+ ['Shop',[
+  {t:'Slot type',
+   v:'Whether a shop slot is a Joker, Tarot, Planet or playing card is rolled per ante.',
+   o:'One game-long queue of slot types.',
+   y:'The Nth shop slot of the game is the same type for both players, whatever ante they are in.'},
+  {t:'Joker rarity',
+   v:'Rolled per ante, separately for the shop, Buffoon Packs and Judgement.',
+   o:'One game-long rarity queue, shared by all three.',
+   y:'Opening a Buffoon Pack or using Judgement uses up rarity rolls your shop would have used.'},
+  {t:'Which Joker',
+   v:'One list per rarity, per ante and per source. A Joker you already own is rerolled on a separate side list.',
+   o:'One queue each for <span class="bl">Common</span>, <span class="bl">Uncommon</span> and <span class="bl">Rare</span>, all game. A Joker you own is skipped and you get the next one.',
+   y:'Owning a Joker only skips its slot. Nothing is rerolled elsewhere.',
+   ex:[{l:'Common Joker queue',c:CQ.slice(0,5),dim:[1],tag:'owned',you:2}],cap:'You own Riff-Raff, so its slot is skipped and you are offered Hallucination.'},
+  {t:'Editions, stickers',
+   v:'Rolled per ante and per source, after the Joker is chosen.',
+   o:'One edition queue per rarity. On higher stakes, a Joker that rolls a sticker comes from its own sticker queue.',
+   y:'The Nth Joker of a rarity has the same edition for both players, and a sticker roll does not use up the next clean Joker.'},
+  {t:'Tarots, Planets, Spectrals',
+   v:'Per ante, shop only.',
+   o:'One game-long queue each, shared with every card that creates one <span class="bl">outside a pack</span>.',
+   y:'Anything that creates a Tarot, Planet or Spectral outside a pack moves your shop\'s next one.',
+   ex:[{l:'Shop Tarot queue',c:TQ,you:0}]},
+  {t:'Booster Packs',c:['Arcana Pack','Celestial Pack','Spectral Pack','Buffoon Pack','Standard Pack'],
+   v:'Which packs a shop offers is rolled per ante.',
+   o:'One game-long list of pack offers.',
+   y:'Skipping a shop moves you one step later in the list. No pack offer is lost.'},
+  {t:'Rerolls',
+   y:'No special rule. A reroll takes the next entries of the same queues, for you only.'}]],
+ ['Vouchers',[
+  {t:'Voucher queue',c:['Overstock','Overstock Plus'],
+   v:'Rolled per ante, with a side list when the rolled Voucher is not available.',
+   o:'One <span class="bl">game-long Voucher queue</span>. A Voucher and its upgrade count as one entry.',
+   y:'The queue keeps its shape as you buy: buying Overstock puts Overstock Plus in the same place.',
+   ex:[{l:'Voucher queue',c:[['Overstock','Overstock Plus'],['Clearance Sale','Liquidation']],you:0}],cap:'Each pair is one entry.'},
+  {t:'Voucher Tag',c:['Voucher Tag'],
+   v:'Uses its own separate list.',
+   o:'Takes the next entry of the Voucher queue.',
+   y:'A Voucher Tag moves you along the queue exactly as seeing another ante would.'},
+  {t:'Major League',
+   y:'This part stays on in <span class="g">Major League</span> even though The Order is off there.',rs:[['Also on in',['Major League']]]}]],
+ ['Skip Tags',[
+  {t:'Tags offered',
+   y:'<span class="o">Not changed.</span> Which tags you are offered is still rolled per ante, as in vanilla.'},
+  {t:'Uncommon, Rare Tag',c:['Uncommon Tag','Rare Tag'],
+   v:'The free Joker comes from the tag\'s own list.',
+   o:'It comes from the same <span class="bl">Uncommon</span> or <span class="bl">Rare</span> queue the shop uses.',
+   y:'Taking one puts you a Joker ahead of your Nemesis in that rarity.',
+   ex:[{l:'Uncommon Joker queue',c:UQ,you:3,nem:2}],cap:'You both saw Madness and Seance. Your Uncommon Tag gave you Castle, so your shop moves on to Cartomancer while your Nemesis still has Castle coming.'},
+  {t:'Top-up Tag',c:['Top-up Tag'],
+   y:'Takes its Jokers from the <span class="bl">Common</span> queue, so your shop skips ahead by that many.'}]],
+ ['Packs',[
+  {t:'Arcana, Celestial, Spectral',c:['Arcana Pack','Celestial Pack','Spectral Pack'],
+   v:'Pack contents are rolled per ante.',
+   o:'Each has its own game-long <span class="bl">pack queue</span>, separate from the shop\'s queue for that card type.',
+   y:'Opening a pack does not move the shop.',
+   ex:[{l:'Shop Tarots',c:TQ.slice(0,3)},{l:'Arcana Packs',c:['The Emperor','Justice','The High Priestess']}],cap:'Two separate queues.'},
+  {t:'Buffoon Pack',c:['Buffoon Pack'],
+   y:'Uses the same rarity roll and the same Joker, edition and sticker queues as the shop. Opening one moves your shop along.'},
+  {t:'Standard Pack',c:['Standard Pack'],
+   y:'Cards, enhancements, editions and seals each come from a game-long queue, separate from shop playing cards (Magic Trick).'}]],
+ ['Card creators',[
+  {t:'Tarot makers',c:['Purple Seal','8 Ball','Hallucination','Superposition','Vagabond','Cartomancer','The Emperor'],
+   v:'Each creator rolls on its own list.',
+   o:'All of them take from the <span class="bl">shop Tarot queue</span>.',
+   y:'Every Tarot they make is one your shop will no longer show.',
+   ex:[{l:'Shop Tarot queue',c:TQ,dim:[0,1],tag:'made',you:2,nem:0}],cap:'Vagabond made you two Tarots. Your shop\'s next Tarot is now the third; your Nemesis is still on the first.'},
+  {t:'Planet, Spectral makers',c:['Blue Seal','The High Priestess','Seance','Sixth Sense'],
+   y:'Blue Seal and High Priestess take from the shop <span class="bl">Planet</span> queue. Seance and Sixth Sense take from the shop <span class="bl">Spectral</span> queue.'},
+  {t:'Riff-Raff, Wraith, Soul',c:['Riff-Raff','Wraith','The Soul'],
+   y:'Riff-Raff takes from the <span class="bl">Common</span> queue, Wraith from the <span class="bl">Rare</span> queue, The Soul from a Legendary queue.'},
+  {t:'Judgement',c:['Judgement'],
+   y:'Rolls its rarity on the shop\'s rarity queue and takes from the Joker queues. Its Joker never has a sticker. From Black Stake it uses its own rarity queue.'},
+  {t:'Hallucination',c:['Hallucination'],
+   v:'Its trigger chance is rolled per ante.',o:'One game-long queue.',
+   y:'Other chance Jokers (8 Ball, Business Card, Gros Michel, Space Joker, Cavendish) are plain vanilla.'}]],
+ ['Picks and draws',[
+  {t:'Pick one of yours',c:['Invisible Joker','Madness','Ankh','Crimson Heart','Cerulean Bell','Castle'],
+   v:'A random pick depends on where the Joker or card sits.',
+   o:'The pick follows <span class="bl">what the card is</span>, not where it sits.',
+   y:'Same Jokers or cards, same target, however you have arranged them.',
+   ex:[{l:'You',c:['Madness','8 Ball','Castle','Riff-Raff'],hl:[1],hlTag:'Destroyed'},{l:'Nemesis',c:['Castle','Riff-Raff','Madness','8 Ball'],hl:[3],hlTag:'Destroyed'}],cap:'Madness destroys a random Joker. Different order, same victim: 8 Ball.'},
+  {t:'The Idol',c:['The Idol'],
+   v:'A uniformly random card of your deck, per ante, dependent on deck order.',
+   o:'Still weighted by how many copies you hold, but the candidates are laid out in a fixed order.',
+   y:'The same deck gives both players the same Idol card. Also on in Major League.'},
+  {t:'Mail-In Rebate',c:['Mail-In Rebate'],
+   v:'A uniformly random card of your deck, per ante.',
+   o:'Ranks are sorted by how many you hold and weighted by that count.',
+   y:'The same deck composition gives the same rank.'},
+  {t:'Deck draws',
+   v:'The shuffle is seeded per ante and works on card positions.',
+   o:'Seeded per blind, and each card\'s place comes from its suit and rank.',
+   y:'Identical decks draw identically. One different card only moves that card.',
+   ex:[{l:'You',c:['K♠','7♥','A♦','3♣','9♠']},{l:'Nemesis',c:['K♠','7♥','A♦','Q♣','9♠'],hl:[3],hlTag:'Changed'}],cap:'Your Nemesis turned their 3 of Clubs into a Queen. The rest of the draw stays lined up.'},
+  {t:'Boss Blinds',
+   v:'Picks from the bosses you have seen least, so it depends on your history.',
+   o:'Picks per ante from the full list for that ante.',
+   y:'The boss depends on the ante only, not on earlier bosses or rerolls.'},
+  {t:'Seals',c:['Certificate'],
+   y:'Seal rolls are game-long queues. A guaranteed seal (Certificate) no longer uses up a roll.'}]],
+ ['Not The Order',[
+  {t:'Golden Ticket',c:['Golden Ticket'],
+   y:'Its change (Uncommon, $6, no Gold card needed) belongs to a ruleset, with or without The Order.',rs:[['From',['Expanded']]]},
+  {t:'Glass, Hanging Chad',c:['Glass Card','Hanging Chad'],
+   y:'X1.5 Glass and the Hanging Chad change belong to a ruleset\'s card set. So does the Justice ban.',rs:[['From',['Balanced']]]},
+  {t:'Bloodstone',c:['Bloodstone'],
+   y:'Its fixed PvP Blind pattern is a ruleset change and works with The Order off.',rs:[['From',['Balanced','Major League']]]},
+  {t:'To Do List, Orbital Tag',c:['To Do List','Orbital Tag'],
+   y:'Their same-hand fix applies in any lobby.',rs:[['From',['Every game']]]},
+  {t:'Decks',
+   y:'No deck is changed by The Order. The Multiplayer decks can be picked in any ruleset.'}]]]
+const exCard=n=>Array.isArray(n)?`<span class="exg">${n.map(exCard).join('')}</span>`:/^(10|[2-9AKQJ])[♠♥♦♣]$/.test(n)?`<i class="cardic pc${/[♥♦]/.test(n)?' red':''}">${n.slice(0,-1)}<br>${n.slice(-1)}</i>`:cardIcon(n)
+const exRow=r=>`<div class="exr"><span class="exl">${r.l}</span><div class="exc">${r.c.map((n,i)=>`<div class="exi${r.dim?.includes(i)?' used':''}${r.hl?.includes(i)?' hl':''}">${exCard(n)}<small>${r.dim?.includes(i)?r.tag:r.you===i&&r.nem===i?'Both':r.you===i?'You':r.nem===i?'Nemesis':r.hl?.includes(i)?r.hlTag:''}</small></div>`).join('')}</div></div>`
+const ruleLink=k=>B(`${k==='Almanac'?alm(18):chips[k]!=null?chip(k,26):''}${k}`,()=>{if(page!=='ruleinfo')go('ruleinfo');infoSel=k;infoTab=0},'rl" style="--c:'+(pal[k]||['','#5b6a6e'])[1])
 function orderGuidePanel(){
- const tabs=orderGuide[orderPage][1]
+ const tabs=orderGuide[orderPage][1],ti=+orderTab<tabs.length?+orderTab:0,d=tabs[ti]
+ const line=(k,cls,t)=>t?`<div class="vl3${k?'':' solo'}">${k?`<b class="${cls}">${k}</b>`:''}<span>${t}</span></div>`:''
  return `<div class="modal" style="width:1240px;gap:10px;padding-top:14px"><h1>WHAT DOES THE ORDER DO?</h1>
-  <p class="lead">What The Order changes compared with vanilla Balatro, read from the mod's code.</p>
-  <div class="ob" style="grid-template-columns:210px 1fr;height:510px"><div class="otabs">${orderGuide.map(([p],k)=>B(p,()=>orderPage=k,k===orderPage?'on':'')).join('')}</div>
-  <div class="inset olist ord">${tabs.map(([t,text,cards])=>`<div class="crow">${cards?`<div class="cstrip">${cards.map(c=>cardIcon(c)).join('')}</div>`:`<b>${t}</b>`}<span>${text}</span></div>`).join('')}</div></div>
+  <div class="ob" style="grid-template-columns:190px 300px 1fr;height:540px"><div class="otabs">${orderGuide.map(([p],k)=>B(p,()=>{orderPage=k;orderTab=0},k===orderPage?'on':'')).join('')}</div>
+  <div class="otabs otop">${tabs.map((x,k)=>B(x.c?`<span class="cstrip">${x.c.map(c=>cardIcon(c)).join('')}</span>`:x.t,()=>orderTab=k,k===ti?'on':'')).join('')}</div>
+  <div class="inset odet"><h3 class="o">${d.t}</h3>
+   ${line('Vanilla','mu',d.v)}${line('The Order','bl',d.o)}${line(d.v?'For you':'','gr',d.y)}
+   ${(d.rs||[]).map(([l,ks])=>`<div class="rsl"><span>${l}</span>${ks.map(ruleLink).join('')}</div>`).join('')}
+   ${d.ex||d.cap?`<div class="exb"><span class="exh">Example</span>${(d.ex||[]).map(exRow).join('')}${d.cap?`<p>${d.cap}</p>`:''}</div>`:''}</div></div>
   ${B('Back',back,'orange back')}</div>`
 }
 const viewing=()=>historyStack.some(p=>p==='guest'||p==='joined')
