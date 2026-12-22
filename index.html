@@ -249,6 +249,9 @@ input.code:focus{outline:none;border-color:#F19D38}
 .crow.wide{grid-template-columns:170px 1fr;padding:5px 10px}.crow.art .cstrip .cardic{width:38px;height:51px}.crow.art.wide .cardic.sq{width:38px;height:38px}
 .bdg.Legendary{background:#b26cbb}.bdg.Voucher{background:#fd682b}
 .crow.plus{display:block;text-align:center;font-size:22px;padding:9px;color:#dfe6e6}
+.help{display:none;flex-direction:column;gap:10px;height:100%}.hov:not(:has(.opt:hover)) .help[data-k="0"]{display:flex}
+.hov:has(.opt[data-k="0"]:hover) .help[data-k="0"],.hov:has(.opt[data-k="1"]:hover) .help[data-k="1"],.hov:has(.opt[data-k="2"]:hover) .help[data-k="2"],.hov:has(.opt[data-k="3"]:hover) .help[data-k="3"]{display:flex}
+.hov .opt:first-child{background:none}.hov .opt:hover,.hov:not(:has(.opt:hover)) .opt:first-child{background:#3F4F54}.opt .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#F19D38;margin-left:10px;vertical-align:middle}.chg{font-size:20px;color:#dfe6e6;margin-right:6px}
 .cgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 22px;padding:16px 0}
 .cgrid .cardic{width:142px;height:190px}.cardic:hover{z-index:5;filter:brightness(1.12)}
 .tip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);width:max-content;background:#dfe3ea;border-radius:12px;padding:4px;box-shadow:0 4px 0 #8f959e;text-align:center;line-height:1.1;pointer-events:none;color:#4F6367}
@@ -527,7 +530,7 @@ const inherited=(k,t)=>{const p=parentOf[k],n=p?cardLists[p][t].length:0;return 
 const cardIcon=(n,t,bd)=>`<i class="cardic${/^(tag|bl)_/.test(cardArt[n])?' sq':''}" style="background-image:${cardArt[n]==='chicot'?'url(cards/soul_chicot.png),':''}url(cards/${cardArt[n]}.png)${cardArt[n].startsWith('seal_')?',url(cards/card_base.png)':''}"><span class="tip"><span class="tin"><b>${n}</b>${t?`<span class="dsc">${t}</span>`:''}${bd?`<span class="bdg ${bd}">${bd}</span>`:''}</span></span></i>`
 const ruleInfo=k=>()=>{go('ruleinfo');infoSel=k}
 function infoPanel(isMode){
- const inLobby=historyStack.includes('room')||viewing(),ro=viewing()||!inLobby,list=isMode?modes.filter(m=>m!=='Teams'):[...rules,'Weekly','Every game'],cur=!inLobby?null:isMode?mode:weekly?'Weekly':rule
+ const inLobby=historyStack.includes('room')||viewing(),ro=viewing()||!inLobby,list=isMode?modes.filter(m=>m!=='Teams'):['Vanilla','Balanced','Major League','Expanded','Smallworld','Almanac','Weekly','Every game'],cur=!inLobby?null:isMode?mode:weekly?'Weekly':rule
  if(!list.includes(infoSel))infoSel=cur||list[0]
  const name=k=>k==='Weekly'?'Bing Bong':k,blocked=!isMode&&infoSel==='Almanac'&&people>2
  const pick=()=>{if(isMode)mode=infoSel;else if(infoSel==='Weekly'){selectRule('Expanded');weekly=true}else selectRule(infoSel);back()}
@@ -822,9 +825,9 @@ function options(guest=false){
  const rows={
   Match:[['Lives',step(lives,()=>lives=Math.max(1,lives-1),()=>lives=Math.min(9,lives+1)),lockB('Lives')],['PvP from Ante',step(2,()=>{},()=>{})],['Score Preview',step('On',()=>{},()=>{},'green')]],
   'Decks & Seed':[['Stake',step(rule==='Almanac'?'Draft':stake,()=>stake=cyc(stakes,stake,-1),()=>stake=cyc(stakes,stake,1),'red',rule==='Almanac'),lockB('Stake')],['Deck',step('Red',()=>{},()=>{})],['Seed',step('Random',()=>{},()=>{},'green')]],
-  Blinds:[['Boss Blind effects',step('On',()=>{},()=>{},'green')],['The Order',step(rule==='Vanilla'?'Off':'On',()=>{},()=>{},'green')]],
-  'Round Loss':[['Lose a life on',step('PvP blind',()=>{},()=>{})]],
-  Clock:[['Timer',step(rule==='Major League'?'Locked':'Off',()=>{},()=>{},'green',rule==='Major League')],['Base Time',step('120s',()=>{},()=>{},'red',rule==='Major League')]],
+  Blinds:[['Boss Blind effects',step(Q()?'Off':'On',()=>{},()=>{},'green')],['The Order',step(Q()?orderOf(rule):rule==='Vanilla'?'Off':'On',()=>{},()=>{},'green',Q()&&orderLocked(rule))]],
+  'Round Loss':[['Lose a life on',step(Q()?'Any blind':'PvP blind',()=>{},()=>{})]],
+  Clock:[['Timer',step(rule==='Major League'?'Locked':Q()?'On':'Off',()=>{},()=>{},'green',rule==='Major League')],['Base Time',step(Q()?(rule==='Major League'?'180s':'150s'):'120s',()=>{},()=>{},'red',rule==='Major League')]],
   Mutators:[['Bing Bong',step(weekly?'On':'Off',()=>{},()=>{},'green')],['Shared Pockets',step('Off',()=>{},()=>{},'green')]]
  }
  const info={Match:['Lives','Starting lives per player.',4],'Decks & Seed':['Deck Mode','Select: the host picks one deck.<br>Draft: the players draft it.<br>Different: each player picks.','Select'],Blinds:['Boss Blind Effects','Keep the Boss Blind’s effect during PvP.','Off'],
@@ -834,6 +837,12 @@ function options(guest=false){
   'Round Loss':[['Comeback $',step('On',()=>{},()=>{},'green')],['Blind Reward on Loss',step('Off',()=>{},()=>{},'green')],['Life on Non-PvP Loss',step('On',()=>{},()=>{},'green')]],
   Clock:[['Timer',step('On',()=>{},()=>{},'green')],['Base Time',step('150s',()=>{},()=>{})],['Skip Increment',step('60s',()=>{},()=>{})],['PvP Countdown',step('3s',()=>{},()=>{})]],
   Mutators:[['Trap Cards',step('Off',()=>{},()=>{},'green')]]})
+ const help={Lives:['Starting lives per player.',4,lives],'PvP from Ante':['PvP boss rounds can begin at this ante.',2],'Score Preview':['Let players preview a hand\'s score before playing it.',rule==='Major League'?'Off':'On'],
+  Stake:[rule==='Almanac'?'Draft the Stake before the run.':'The stake everyone plays on.',rule==='Almanac'?'Draft':'White',rule==='Almanac'?'Draft':stake],Deck:['The deck everyone starts with.','Red'],Seed:['Random: one shared random seed.<br>Set: one seed the host enters.<br>Different: a seed per player.','Random'],
+  'Boss Blind effects':['Keep the Boss Blind\'s effect during PvP.<br><span class="mu">The Wall and Violet Vessel stay banned.</span>','Off'],'The Order':['Card rolls continue across antes instead of restarting each ante.',orderOf(rule)],
+  'Lose a life on':['Any blind: a lost Small, Big or Boss Blind costs a life too.<br>PvP blind: only a lost PvP Blind does.','Any blind'],Timer:['Enable the match clocks. Your ruleset determines when they run.',rule==='Major League'?'Locked':'On'],'Base Time':['Base seconds on the ante timer. PvP may use a separate clock.',rule==='Major League'?'180s':'150s'],
+  'Bing Bong':['This week\'s ruleset. '+descriptions.Weekly,'Off',weekly?'On':'Off'],'Shared Pockets':['Hand, Jokers and consumables share one pool of slots.','Off']}
+ const changed=l=>help[l]&&help[l][2]!==undefined&&help[l][2]!==help[l][1],nChanged=Object.keys(help).filter(changed).length
  const allLocked=['Ruleset','Lives','Stake'].every(k=>locks.has(k)||(k==='Stake'&&rule==='Almanac'))
  const head=`<div class="oh">
   ${after&&!ro?B('‹',()=>mode=cyc(Q()?modes.filter(m=>m!=='Teams'):modes,mode,-1),'red arr',rule==='Almanac'):''}${lp('Game Mode',mode)}${after&&!ro?B('›',()=>mode=cyc(Q()?modes.filter(m=>m!=='Teams'):modes,mode,1),'red arr',rule==='Almanac'):''}
@@ -845,6 +854,11 @@ function options(guest=false){
   ${after?`<p class="mu">${cur==='Almanac'?'Head-to-Head only · stake is drafted':cur==='Major League'?'Tournament preset':''}</p>
   ${!ro&&!Q()?`<p class="o" style="margin-top:auto">${locks.size?T('Locked: ','Kept: ')+[...locks].join(', ')+'.<br>':''}Random rerolls ${allLocked?'nothing':T('everything unlocked','everything not kept')}.${Q()?' Kept settings stay on this machine.':''}</p>`:''}`:''}</div>`
  const [iname,itext,idef]=info[optTab]
+ if(Q())return `<div class="modal" style="width:1068px"><div class="oh"><h1 style="margin:0;font-size:36px">LOBBY OPTIONS</h1><span class="sp"></span><span class="chg">${nChanged?nChanged+' changed':'All default'}</span>${ro?'':B('Reset to '+label(cur)+' defaults',()=>{lives=4;stake='White';weekly=false},'green big',!nChanged)}</div>
+  <div class="ob hov"><div class="otabs">${tabs.map(t=>B(t,()=>optTab=t,t===optTab?'on':'')).join('')}</div>
+  <div class="inset olist">${rows[optTab].map(([l,c],k)=>`<div class="opt" data-k="${k}"><span>${l}${changed(l)?'<i class="dot"></i>':''}</span>${c}</div>`).join('')}</div>
+  <div class="inset odesc">${rows[optTab].map(([l],k)=>`<div class="help" data-k="${k}"><h3 class="o">${l}</h3><p>${help[l][0]}</p><p class="mu" style="margin-top:auto">${label(cur)} default <span style="color:#fff;margin-left:10px">${help[l][1]}</span>${changed(l)?'<br><span class="o">Changed for this lobby</span>':''}</p></div>`).join('')}</div></div>
+  ${ro?'<div class="foot">Only the host can change Lobby Options.</div>':''}${B('Back',back,'orange back')}</div>`
  const descNow=after?desc:`<div class="inset odesc"><h3>${iname}</h3><p>${itext}</p><p class="mu">Default <span style="color:#fff;margin-left:10px">${idef}</span></p></div>`
  return `<div class="modal" style="width:1068px">${head}<div class="ob"><div class="otabs">${tabs.map(t=>B(t,()=>optTab=t,t===optTab?'on':'')).join('')}${featured}</div>
   <div class="inset olist">${rows[optTab].map(([l,c,x=''])=>`<div class="opt"><span>${l}</span>${c}${x}</div>`).join('')}</div>${descNow}</div>
@@ -983,7 +997,7 @@ const tips={
  ranked:()=>'Five independent ladders and an Almanac preview.',casual:()=>'Four queues. Ruleset voting happens after matching in the first three.',
  almanac:a=>a?'The featured game gets a launch window. It stays available privately afterwards.':'Today: a preview card in Ranked.',
  deck:()=>'The game’s New Run screen.',modeinfo:()=>'Texts are the game’s own.',ruleinfo:()=>'Each row says what differs from vanilla, checked against the code.',order:()=>'Written from the mod’s code, not the in-game guide.',
- options:a=>a?T('Lock a ruleset and hit Random.','Settings by tab. Game Mode and Ruleset cycle at the top.'):'Only the ruleset cycles. Major League is not in this picker.',
+ options:a=>a?T('Lock a ruleset and hit Random.','Hover a setting to see what it does and its default. An orange dot marks a changed setting.'):'Only the ruleset cycles. Major League is not in this picker.',
  boards:a=>a?'The MLBa ladder is still under review.':'Five ladders.',
  friends:()=>'Create gets a code immediately. No mode picker.',join:a=>a?'Try ABCDE.':'The demo code is ABCDE.',
   search:()=>'Simulate a match to see what happens next.',result:()=>'End the match to go back.'
