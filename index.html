@@ -248,6 +248,7 @@ input.code:focus{outline:none;border-color:#F19D38}
 .cgrid.sm{gap:12px 14px;padding:10px 0}.cgrid.sm .cardic{width:86px;height:115px}.cgrid.sm .cardic.sq{width:86px;height:86px;align-self:center}
 .crow.wide{grid-template-columns:170px 1fr;padding:5px 10px}.crow.art .cstrip .cardic{width:38px;height:51px}.crow.art.wide .cardic.sq{width:38px;height:38px}
 .bdg.Legendary{background:#b26cbb}.bdg.Voucher{background:#fd682b}
+.crow.plus{display:block;text-align:center;font-size:22px;padding:9px;color:#dfe6e6}
 .cgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 22px;padding:16px 0}
 .cgrid .cardic{width:142px;height:190px}.cardic:hover{z-index:5;filter:brightness(1.12)}
 .tip{display:none;position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);width:max-content;background:#dfe3ea;border-radius:12px;padding:4px;box-shadow:0 4px 0 #8f959e;text-align:center;line-height:1.1;pointer-events:none;color:#4F6367}
@@ -520,6 +521,9 @@ const everyGame=[
    ['Unlocks','Everything is unlocked for the match. Your own save is untouched.']]]]
 let infoTab=0,orderPage=0
 const cardArt={Pizza:'j_pizza','Penny Pincher':'j_penny_pincher',Pacifist:'j_pacifist',"Let's Go Gambling":'j_lets_go_gambling',Taxes:'j_taxes','Skip-Off':'j_skip_off',Asteroid:'c_asteroid',Justice:'justice','Hanging Chad':'hanging_chad',Bloodstone:'bloodstone','Glass Card':'glass','Golden Ticket':'ticket',Seltzer:'seltzer','Turtle Bean':'turtle_bean',Ouija:'c_ouija_2',Showman:'showman','Purple Seal':'seal_purple','Blue Seal':'seal_blue','8 Ball':'8_ball',Hallucination:'hallucination',Superposition:'superposition',Vagabond:'vagabond',Cartomancer:'cartomancer','The Emperor':'emperor','The High Priestess':'high_priestess',Seance:'seance','Sixth Sense':'sixth_sense','Riff-Raff':'riff_raff',Wraith:'wraith','The Soul':'soul',Judgement:'judgement','Invisible Joker':'invisible',Madness:'madness',Ankh:'ankh','Crimson Heart':'bl_heart','Cerulean Bell':'bl_bell',Castle:'castle','The Idol':'idol','Mail-In Rebate':'mail',Certificate:'certificate','To Do List':'todo_list','Orbital Tag':'tag_orbital','Uncommon Tag':'tag_uncommon','Rare Tag':'tag_rare','Top-up Tag':'tag_top_up','Voucher Tag':'tag_voucher','Arcana Pack':'p_arcana','Celestial Pack':'p_celestial','Spectral Pack':'p_spectral','Buffoon Pack':'p_buffoon','Standard Pack':'p_standard',Overstock:'v_overstock','Overstock Plus':'v_overstock_plus','Clearance Sale':'v_clearance_sale',Liquidation:'v_liquidation','Mr. Bones':'mr_bones',Luchador:'luchador',Matador:'matador',Chicot:'chicot',Hieroglyph:'v_hieroglyph',Petroglyph:'v_petroglyph',"Director's Cut":'v_directors_cut',Retcon:'v_retcon','Boss Tag':'tag_boss','The Wall':'bl_wall','Violet Vessel':'bl_vessel'}
+const parentOf={Expanded:'Balanced',Smallworld:'Expanded',Almanac:'Expanded'}
+const ownRows=(k,t)=>{const p=parentOf[k],seen=new Set(p?cardLists[p][t].map(r=>r[0]):[]);return cardLists[k][t].filter(r=>!seen.has(r[0]))}
+const inherited=(k,t)=>{const out=[];for(let p=parentOf[k];p;p=parentOf[p]){const n=ownRows(p,t).length;if(n)out.push([p,n])}return out}
 const cardIcon=(n,t,bd)=>`<i class="cardic${/^(tag|bl)_/.test(cardArt[n])?' sq':''}" style="background-image:${cardArt[n]==='chicot'?'url(cards/soul_chicot.png),':''}url(cards/${cardArt[n]}.png)${cardArt[n].startsWith('seal_')?',url(cards/card_base.png)':''}"><span class="tip"><span class="tin"><b>${n}</b>${t?`<span class="dsc">${t}</span>`:''}${bd?`<span class="bdg ${bd}">${bd}</span>`:''}</span></span></i>`
 const ruleInfo=k=>()=>{go('ruleinfo');infoSel=k}
 function infoPanel(isMode){
@@ -534,13 +538,13 @@ function infoPanel(isMode){
  if(isMode)return `<div class="modal" style="width:860px"><h1>GAME MODE</h1><div class="ob" style="grid-template-columns:250px 1fr;height:250px">${side}
   <div class="inset odesc" ${tint}><h3 class="ph">${icon(infoSel,56)}${infoSel}</h3><p style="white-space:pre-line;font-size:24px">${gameText[infoSel]}</p></div></div>${foot}`
  const all=infoSel==='Every game',eg=everyGame[Math.min(infoTab,everyGame.length-1)],lists=cardLists[infoSel],labels=all?everyGame.map(e=>e[0]):['Added','Banned','Changed'],tab=Math.min(infoTab,labels.length-1),ord=orderOf(infoSel==='Weekly'?'Expanded':infoSel)
- const rows=all?eg[2]:lists?lists[tab]:[],grid=all?eg[1]:tab<2?rows.filter(r=>cardArt[r[0]]):[],text=all?rows:tab<2?rows.filter(r=>!cardArt[r[0]]):rows
+ const rows=all?eg[2]:lists?ownRows(infoSel,tab):[],plus=all||!lists?[]:inherited(infoSel,tab),word=n=>[n>1?'added cards':'added card',n>1?'bans':'ban',n>1?'changes':'change'][tab],grid=all?eg[1]:tab<2?rows.filter(r=>cardArt[r[0]]):[],text=all?rows:tab<2?rows.filter(r=>!cardArt[r[0]]):rows
  const empty=infoSel==='Weekly'?'Changes with each weekly ruleset.':`Nothing ${labels[tab].toLowerCase()} compared with vanilla Balatro.`
  const head=n=>Array.isArray(n)?`<div class="cstrip">${n.map(c=>cardIcon(c)).join('')}</div>`:cardArt[n]?cardIcon(n):`<b>${n}</b>`
  return `<div class="modal" style="width:1240px;gap:10px;padding-top:14px"><h1>RULESET</h1><div class="ob" style="grid-template-columns:200px 1fr 290px;height:536px">${side}
-  <div class="inset olist"><div class="seg" style="align-self:center;background:none;padding:0">${labels.map((l,n)=>B(`${l}${!all&&lists?' · '+lists[n].length:''}`,()=>infoTab=n,n===tab?'red':'off')).join('')}</div>
+  <div class="inset olist"><div class="seg" style="align-self:center;background:none;padding:0">${labels.map((l,n)=>B(`${l}${!all&&lists?' · '+(o=>o||!inherited(infoSel,n).length?o:'+'+inherited(infoSel,n).reduce((x,r)=>x+r[1],0))(ownRows(infoSel,n).length):''}`,()=>infoTab=n,n===tab?'red':'off')).join('')}</div>
    ${grid.length?`<div class="cgrid${all?' sm':''}">${grid.map(([n,t,bd])=>cardIcon(n,t,bd)).join('')}</div>`:''}
-   ${text.map(([n,t])=>`<div class="crow${Array.isArray(n)||cardArt[n]?' art':''}${all?' wide':''}">${head(n)}<span>${t}</span></div>`).join('')}${grid.length||text.length?'':`<div class="crow none">${empty}</div>`}</div>
+   ${text.map(([n,t])=>`<div class="crow${Array.isArray(n)||cardArt[n]?' art':''}${all?' wide':''}">${head(n)}<span>${t}</span></div>`).join('')}${plus.map(([k,n])=>`<div class="crow plus">+ the ${n} ${word(n)} of ${ruleLink(k,tab)}</div>`).join('')}${grid.length||text.length||plus.length?'':`<div class="crow none">${empty}</div>`}</div>
   <div class="inset odesc" ${tint}><h3 class="ph">${icon(infoSel,56)}${name(infoSel)}</h3><p style="white-space:pre-line">${all?'These rules come with multiplayer itself, whatever the ruleset. Some are lobby options with a default.':links(gameText[infoSel])+'\n\nPlus the rules of '+ruleLink('Every game')}</p>
    <div class="ordbox"${all?' style="visibility:hidden"':''}><span>The Order <b class="${orderCls(ord)}">${ord}</b></span>${B('WHAT IS THE ORDER?',to('order'),'slate')}</div></div></div>${foot}`
 }
@@ -676,7 +680,7 @@ const orderGuide=[
    y:'No deck is changed by The Order. The Multiplayer decks can be picked in any ruleset.'}]]]
 const exCard=n=>Array.isArray(n)?`<span class="exg">${n.map(exCard).join('')}</span>`:/^(10|[2-9AKQJ])[♠♥♦♣]$/.test(n)?`<i class="cardic pc${/[♥♦]/.test(n)?' red':''}">${n.slice(0,-1)}<br>${n.slice(-1)}</i>`:cardIcon(n)
 const exRow=r=>`<div class="exr"><span class="exl">${r.l}</span><div class="exc">${r.c.map((n,i)=>`<div class="exi${r.dim?.includes(i)?' used':''}${r.hl?.includes(i)?' hl':''}">${exCard(n)}<small>${r.dim?.includes(i)?r.tag:r.you===i&&r.nem===i?'Both':r.you===i?'You':r.nem===i?'Nemesis':r.hl?.includes(i)?r.hlTag:''}</small></div>`).join('')}</div></div>`
-const ruleLink=k=>B(`${k==='Almanac'?alm(18):chips[k]!=null?chip(k,26):''}${k}`,()=>{if(page!=='ruleinfo')go('ruleinfo');infoSel=k;infoTab=0},'rl" style="--c:'+(pal[k]||['','#5b6a6e'])[1])
+const ruleLink=(k,tab=0)=>B(`${k==='Almanac'?alm(18):chips[k]!=null?chip(k,26):''}${k}`,()=>{if(page!=='ruleinfo')go('ruleinfo');infoSel=k;infoTab=tab},'rl" style="--c:'+(pal[k]||['','#5b6a6e'])[1])
 function orderGuidePanel(){
  const tabs=orderGuide[orderPage][1],ti=+orderTab<tabs.length?+orderTab:0,d=tabs[ti]
  const line=(k,cls,t)=>t?`<div class="vl3${k?'':' solo'}">${k?`<b class="${cls}">${k}</b>`:''}<span>${t}</span></div>`:''
